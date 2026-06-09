@@ -5,3 +5,7 @@ dist
 
 # Ignore the output video from Git but not videos you import into src/.
 out
+
+# Archivos de referencia pesados (no usados por el vídeo, se mantienen solo en local)
+public/ref_music_source.mp4
+public/ref_competitor.mp4

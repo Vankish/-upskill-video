@@ -1,0 +1,292 @@
+# Guion de reconstrucción en CapCut — Vídeo "UpskillV2"
+
+> Documento para reconstruir el vídeo de Remotion dentro de CapCut, plano a plano.
+> El código fuente real está en: `src/Composition2.tsx` (composición `MyComposition2`, registrada como `UpskillV2` en `src/Root.tsx`).
+
+---
+
+## 0. Ficha técnica (configúralo así en CapCut)
+
+| Parámetro | Valor |
+|---|---|
+| Resolución | **1920 × 1080** (16:9 horizontal) |
+| FPS | **30** |
+| Duración total | **2107 frames ≈ 70,2 segundos** |
+| Tipografía | **Inter** (system-ui / sans-serif como respaldo). Pesos usados: 400, 500, 600, 700, 800, 900 |
+| Fondo base | Blanco (#FFFFFF) con manchas (“blobs”) de color difuminadas + rejilla de puntos azules muy tenue |
+
+### Paleta de color (úsala en todos los textos/formas)
+- **Azul principal (BLUE):** `#0073FF`
+- **Azul oscuro / texto (DARK):** `#1A1A2E`
+- **Gris texto secundario (GRAY):** `#64748B`
+- **Verde (GREEN):** `#22C55E`
+- **Morado de acento (gradientes):** `#7C3AED` / `#2563EB`
+
+### Fondo recurrente — “BlobBg” (aparece en casi todas las escenas)
+Fondo blanco con 4 círculos enormes y muy desenfocados (blur ~60–70px) en las esquinas:
+- Arriba-izq: azul claro `rgba(96,165,250,0.38)`
+- Arriba-der: azul `rgba(0,115,255,0.28)`
+- Abajo-izq: índigo `rgba(99,102,241,0.32)`
+- Abajo-der: azul claro `rgba(147,197,253,0.28)`
+
+### Fondo recurrente — “DotMap”
+Rejilla de puntitos azules (`#0073FF`) al 13% de opacidad sobre todo el lienzo (textura sutil). Aparece en las escenas 4, 5, 6, 11, 13 y 14.
+
+---
+
+## 1. ARCHIVOS / ASSETS — esto es lo más importante para CapCut
+
+⚠️ **El vídeo está dibujado casi entero por código (texto y formas CSS), NO con imágenes.** Solo hay **un archivo de imagen real** y las caras de los candidatos vienen de una web externa. Esto significa que en CapCut casi todo hay que **recrearlo con cajas de texto y formas**, no “seleccionando un asset”.
+
+### ✅ Único archivo de imagen de `public/` que usa el vídeo
+| Archivo | Dónde está | Se usa en |
+|---|---|---|
+| `Logo upskill.png` | `public/Logo upskill.png` | **Escena 1** (intro) y **Escena 14** (outro). En NINGUNA otra escena. |
+
+### ⛔ Archivos de `public/` que NO debes usar (¡importante!)
+Aunque subas toda la carpeta `public/` a CapCut, **ignora todos estos archivos**: NO aparecen en el vídeo final. Son de dos tipos:
+
+1. **Capturas del producto real Upskill** (tienen barra lateral, están en español, con datos reales tipo "David Díaz", "Cosmobrok", "Neus Velasco"). Se usaron solo como referencia al diseñar. Incluye: `ui_my_agents.png`, `ui_jobs.png`, `ui_find_talent.png`, `ui_talent_agent.png`, `ui_job_pipeline.png`, `candidatos.png`, `perfil.png`, `Agentes.png`, `Agente buscador.png`, `Pipeline.png`.
+2. **Renders de versiones ANTIGUAS** de la animación, con textos distintos a los actuales: `v2_s1_logo.png`, `v2_s2_vacant.png` ("Months to Fill"), `v2_s3_competition.png` ("Losing to the competition"), `v2_s8_profile.png`, `v2_s11_result.png`, `v2_jobs.png`, `v2_jobsgrid.png`, `v2_profile_full.png`, `v2_profile2.png`, `v2_savings.png`, `v2_savings2.png`.
+3. **Material de trabajo/descartes:** todos los `ref_*.jpg/png/mp4`, `check_*.png`, `en_*.png`, y las versiones extra de música (`bg_music*.mp3`, `Music Base*.mp3`, `Music base*.mp3`, `Musica base*.mp3`, `Momentum_Shift_...222638.mp3` SIN el "(1)", `ref_*.mp3/mp4`). No se usan.
+
+> **Regla simple:** de toda la carpeta `public/`, el vídeo final solo toca **4 archivos**: el logo + las 3 pistas de audio listadas abajo. El resto, ignóralo.
+
+### Caras de candidatos (avatares)
+- **NO son archivos del proyecto.** Se generan en tiempo real desde la web `https://i.pravatar.cc/<tamaño>?img=<número>` (servicio de fotos de placeholder).
+- Cada candidato usa un número fijo (`img=1`, `img=2`, …). Si quieres las mismas caras en CapCut, ábrelas en el navegador (p. ej. `https://i.pravatar.cc/120?img=1`), guárdalas como imagen y súbelas. O usa cualquier foto de stock de personas.
+- Aparecen en: **Escena 7** (lista), **Escena 8** (cuadrícula + perfil), **Escena 12** (cuadrícula de matches) y **Escena 13** (avatares de fondo).
+
+### Audio (3 pistas globales que suenan a lo largo de TODO el vídeo)
+| Archivo | Volumen | Qué es |
+|---|---|---|
+| `Momentum_Shift_2026-06-02T222638 (1).mp3` | 12% | Música de fondo |
+| `sfx_mix.mp3` | 100% | Mezcla de efectos de sonido |
+| `ElevenLabs_2026-06-03T17_18_03_Zoe...m2.mp3` | 90% | **Voz en off** (locución) |
+
+Todos están en la carpeta `public/`. Súbelos a CapCut y colócalos como 3 pistas de audio que empiezan en el segundo 0 y duran los 70 s. **Si reordenas escenas, la voz dejará de cuadrar** — móntala al final cuando el orden visual esté fijado.
+
+---
+
+## 2. GUION ESCENA POR ESCENA
+
+> Los tiempos son aproximados (transiciones de 1 frame entre escenas). Todas las transiciones entre escenas son un **fundido (fade) muy rápido**.
+
+---
+
+### ESCENA 1 — “Logo Intro”  ·  `0,00s → 2,00s`  (60 frames)
+- **Fondo:** blanco limpio (sin blobs).
+- **Imagen:** `Logo upskill.png` centrado, altura 120px.
+- **Animación:** el logo aparece haciendo zoom de 70%→100% con un pequeño rebote, mientras fade-in. Desde el centro salen **3 anillos azules** que se expanden y se desvanecen (efecto “onda”).
+
+---
+
+### ESCENA 2 — “Unqualified Candidates.”  ·  `2,0s → 5,0s`  (90 frames)
+- **Fondo:** BlobBg (blanco + manchas de color).
+- **Texto (centrado, enorme):** dos palabras en negro `#1A1A2E`, peso 800, tamaño ~120px:
+  > **Unqualified Candidates.**
+- **Animación:** las dos palabras entran una tras otra subiendo desde abajo con fade.
+- **Imágenes:** ninguna.
+
+---
+
+### ESCENA 3 — “Hours Lost to Screening.”  ·  `4,9s → 7,9s`  (90 frames)
+- **Fondo:** BlobBg.
+- **Texto (centrado, ~108px, negro, peso 800):**
+  > **Hours Lost to Screening.**
+- **Animación:** las 4 palabras entran escalonadas subiendo con fade.
+- **Imágenes:** ninguna.
+
+---
+
+### ESCENA 4 — “AI Search Agent” (tarjeta de búsqueda + cursor escribiendo)  ·  `7,9s → 14,9s`  (210 frames)
+- **Fondo:** BlobBg + DotMap.
+- **Elemento principal:** una **tarjeta blanca grande** (redondeada, sombra azulada) centrada. Dentro:
+  - Título (negro, 66px, peso 800): **AI Talent Agent**
+  - Subtítulo (gris, 24px): *Describe who you're looking for — your agent does the rest.*
+  - Un **campo de búsqueda** con borde azul y, debajo, un **botón** con gradiente azul→morado.
+- **Animación (clave):**
+  1. Un **cursor de ratón azul** entra desde la derecha y hace clic en el campo.
+  2. La cabecera (título+subtítulo) se desvanece y colapsa; la tarjeta hace zoom hacia el campo.
+  3. Se **teclea** dentro del campo, letra a letra, el texto: **“Senior Backend Engineer, London, TypeScript & Payments”** (con cursor parpadeante `|`).
+  4. El cursor va al botón, hace clic, y el botón cambia de **“Start Search”** a **“Searching...”** (puntos animados).
+- **Imágenes:** ninguna (cursor y todo es vectorial).
+
+---
+
+### ESCENA 5 — “Multi-Source Sweep” (barrido de 8 fuentes)  ·  `14,9s → 19,9s`  (150 frames)
+- **Fondo:** BlobBg + DotMap.
+- **Centro:** un **círculo blanco** con un **contador numérico** que sube de 0 hasta ~3.600, con la etiqueta debajo: **PROFILES FOUND**.
+- **Encima del círculo:** una píldora azul: *Senior Backend Engineer · London · TypeScript*
+- **Alrededor (en círculo):** **8 píldoras de fuentes**, cada una con un puntito de color, conectadas al centro por **líneas con partículas que viajan** hacia el centro. Los nombres (con su color):
+  1. **Web Search** (`#60A5FA`)
+  2. **LinkedIn** (`#0A66C2`)
+  3. **Apollo** (`#FF6B6B`)
+  4. **GitHub** (`#A78BFA`)
+  5. **Hunter.io** (`#F59E0B`)
+  6. **Crunchbase** (`#06B6D4`)
+  7. **AngelList** (`#F472B6`)
+  8. **Stack Overflow** (`#F97316`)
+- **Salida:** al final se difumina todo y hay un **destello blanco** (transición a la siguiente).
+- **Imágenes:** ninguna.
+
+---
+
+### ESCENA 6 — “Agent Reasoning” (chat del agente)  ·  `19,8s → 25,8s`  (180 frames)
+- **Fondo:** BlobBg + DotMap.
+- **Elemento:** una **ventana de chat** blanca y ancha. Cabecera con avatar de gradiente azul-morado (letra **U**), nombre **Upskill Agent** y estado verde *“Online · processing your request”*.
+- **Mensajes (aparecen uno a uno, con indicador de “escribiendo” entre ellos):**
+  1. *(usuario, burbuja azul a la derecha)* **Senior Backend Engineers · London · TypeScript & Payments**
+  2. Scanning 8 sources simultaneously...
+  3. 3,000+ profiles collected · Analysing quality...
+  4. Low match rate — expanding scope (+89 profiles)
+  5. Pattern: Payments API → Adding Stripe & Monzo alumni (+56)
+  6. Ranking & scoring all candidates...
+  7. *(resaltado)* **✅ 312 qualified candidates ready.**
+- **Imágenes:** ninguna.
+
+---
+
+### ESCENA 7 — “Candidates Flood” (lista que hace scroll)  ·  `25,8s → 31,8s`  (180 frames)
+- **Fondo:** BlobBg.
+- **Cabecera:** etiqueta azul *SEARCH RESULTS*, título **Senior Backend Engineer · London · TypeScript**, y un contador a la derecha que sube hasta **312 candidates found** + barra de progreso azul→morada.
+- **Lista:** **50 tarjetas de candidato** que hacen **auto-scroll rápido hacia abajo**. Cada tarjeta tiene: **foto (avatar pravatar)**, nombre, puesto · empresa, ubicación 📍, y un **círculo con la puntuación** (verde ≥90, azul ≥80, gris si menos). La primera lleva etiqueta **“Top Match”**.
+- **Primeros candidatos** (nombre · empresa · score · nº de avatar `img`):
+  1. Alex Chen · Stripe · 97 · img1  **(Top Match, borde azul)**
+  2. James Morrison · Monzo · 94 · img2
+  3. Priya Sharma · Revolut · 93 · img3
+  4. Luca Bianchi · Wise · 91 · img4
+  5. Sophie Williams · Checkout.com · 90 · img5
+  6. Kai Nakamura · GoCardless · 89 · img6
+  *(…hasta 50; los scores bajan de 97 a 44. La lista completa está en el código, array `FLOOD_CANDIDATES`.)*
+- **Salida:** difuminado + destello blanco al final.
+- **Imágenes:** 50 avatares `https://i.pravatar.cc/56?img=1..50`.
+
+---
+
+### ESCENA 8 — “Candidate Profile” (cuadrícula → perfil de Alex Chen)  ·  `31,8s → 39,8s`  (240 frames)
+- **Fondo:** BlobBg.
+- **Parte 1 (primer ~2,5s):** una **cuadrícula 3×2 de 6 tarjetas** de candidato (foto grande, nombre, puesto, empresa·ubicación, % de match). Un **cursor** entra y hace **clic en la primera (Alex Chen)**. Los 6:
+  - Alex Chen · Senior Backend Engineer · Stripe · London · **97% (Top Match, resaltado)** · img1
+  - James Morrison · Lead Backend Developer · Monzo · 94% · img2
+  - Priya Sharma · Sr. Software Engineer · Revolut · 93% · img3
+  - Luca Bianchi · Backend Engineer · Wise · 91% · img4
+  - Sophie Williams · Platform Engineer · Checkout.com · 90% · img5
+  - Kai Nakamura · Sr. Backend Engineer · GoCardless · 89% · img6
+- **Parte 2 (resto):** la cuadrícula se desvanece y aparece una **ficha de perfil grande** que hace **auto-scroll vertical**. Contenido (de arriba abajo):
+  - **Cabecera:** foto (img1), nombre **Alex Chen**, badge verde **Matched 5/5**, *Staff Backend Engineer · Stripe*, y datos: London, UK · 8 years exp. · Fintech · Payments · alex.chen@gmail.com.
+  - **Bio:** párrafo describiéndolo como Staff Backend Engineer en Stripe Londres, 8+ años, etc.
+  - **Criteria Evaluation:** 5 bloques con check verde ✓, cada uno con título + texto + 2 “evidencias” (enlaces 🔗 a linkedin/github/stripe). Títulos:
+    1. Located in London, UK
+    2. TypeScript & Node.js expertise — 6+ years
+    3. Payments & fintech background
+    4. Staff-level leadership & technical mentorship
+    5. Distributed systems & high-scale engineering
+  - **Tech Stack:** píldoras azules: TypeScript, Node.js, Go, Kafka, PostgreSQL, Redis, gRPC, Docker, Kubernetes, AWS, Payment APIs, GraphQL.
+  - **Career Timeline:** Stripe (Staff Backend Engineer, Jan 2020–Present) / Monzo (Senior, Mar 2018–Dec 2019) / GoCardless (Backend, Jun 2016–Feb 2018).
+- **Imágenes:** avatares pravatar img1–6 (cuadrícula) + img1 (perfil).
+
+---
+
+### ESCENA 9 — “My Agents” (panel de agentes)  ·  `39,7s → 44,7s`  (150 frames)
+- **Fondo:** BlobBg.
+- **Cabecera:** título grande **My Agents**, una caja de búsqueda *🔍 Search by name or linked job...*, pestañas **Active/Archived**, y botón azul **🤖 New Agent**.
+- **Línea de stats:** “X agents · Y running · Z found · W analyzed” (los números **found** y **analyzed** suben animados).
+- **Filas de agentes** (tarjetas blancas, una por agente): nombre, job enlazado 🔗, “Last added”, barra de progreso, columnas **Found** (azul) y **Analyzed** (verde), estado **Running** (con punto azul) o **✓ Done**, botones **+ Link to Job** / **↓ Export**, y un **toggle On/Off** que se anima a “On”.
+  *(Los datos concretos de cada agente están en el array `AGENTS_DATA` del código.)*
+- **Imágenes:** ninguna.
+
+---
+
+### ESCENA 10 — “My Jobs” (panel de empleos)  ·  `44,7s → 50,7s`  (180 frames)
+- **Fondo:** BlobBg.
+- **Cabecera:** título **My Jobs**, búsqueda *🔍 Search by title or company...*, botones de vista (⊞ / ☰) y botón azul **Post a Job +**.
+- **Filas de empleo** (6 tarjetas): título, empresa, “Created [fecha]”, y 4 columnas de stats: **Matched** (azul), **Interested**, **Screening**, **Qualified** (verde). La última lleva badge **CLOSED**. Botón **View Dashboard**.
+  - Senior Backend Engineer · Stripe · 20 May 2026 · 312 / 87 / 23 / 8
+  - Staff React Developer · Vercel · 18 May 2026 · 87 / 34 / — / —
+  - ML Engineer · Citadel · 15 May 2026 · 241 / 102 / 41 / 12
+  - DevOps Engineer · Monzo · 10 May 2026 · 156 / 67 / — / —
+  - Head of Product · Revolut · 5 May 2026 · 94 / 28 / — / —
+  - iOS Developer · GoCardless · 28 Apr 2026 · 43 / 19 / 7 / — **(CLOSED)**
+- **Imágenes:** ninguna.
+
+---
+
+### ESCENA 11 — “The Result?” (texto)  ·  `50,7s → 53,2s`  (75 frames)
+- **Fondo:** BlobBg + DotMap + un **glow radial azul** que late detrás del texto.
+- **Texto (centrado, ~118px, negro, peso 900):**
+  > **The result?**
+- **Animación:** entra con zoom+rebote; se dibuja una **línea/subrayado** y aparece un subtexto debajo.
+- **Imágenes:** ninguna.
+
+---
+
+### ESCENA 12 — “Top Matches” (cuadrícula de matches)  ·  `53,1s → 59,3s`  (185 frames)
+- **Fondo:** BlobBg + DotMap.
+- **Cabecera:** etiqueta azul *MATCHED CANDIDATES*, título grande **[312] qualified · all match your criteria** (el número sube animado), y badge verde **● Agent complete**.
+- **Cuadrícula 3 columnas × 7 filas = 21 tarjetas** de candidato (foto, nombre, puesto·empresa, **% de match** en azul, badge verde **✓ MATCH**). Las tarjetas aparecen columna a columna.
+- **Refuerzo:** una **línea de escáner azul** barre la cuadrícula de arriba abajo y luego todas las tarjetas “laten” en azul a la vez.
+- **Salida:** difuminado + glow + destello blanco.
+- **Imágenes:** 21 avatares pravatar (array `MATCH_PROFILES` en el código).
+
+---
+
+### ESCENA 13 — “Not just candidates / The right ones”  ·  `59,3s → 64,3s`  (150 frames)
+- **Fondo:** BlobBg + DotMap + glow radial.
+- **Avatares de fondo:** **16 fotos de personas** repartidas por los bordes (izquierda y derecha). Primero aparecen todas; luego, al llegar la 2ª línea de texto, **4 se quedan resaltadas** (borde azul + badge ✓, ligeramente latiendo) y **las otras 12 se atenúan al 15% y en escala de grises**.
+- **Texto central (en dos líneas):**
+  - Línea 1 (gris, 72px, peso 800): **Not just candidates.**
+  - Línea 2 (azul `#0073FF`, 110px, peso 900): **The right ones.** + subrayado animado azul→morado.
+- **Píldoras de stats (aparecen al final, en fila):**
+  - **3,000+ profiles scanned** (azul)
+  - **8 sources cross-checked** (morado)
+  - **312 perfect matches** (verde)
+- **Imágenes:** 16 avatares pravatar (`img` 1,3,5,7 = resaltados; el resto atenuados).
+
+---
+
+### ESCENA 14 — “Logo Outro” (cierre / CTA)  ·  `64,2s → 70,2s`  (180 frames)
+- **Fondo:** blanco + BlobBg + DotMap + anillos azules que pulsan desde el centro.
+- **Imagen:** `Logo upskill.png` centrado (altura 110px) con un **glow azul** que respira.
+- **Titular (negro, 78px, peso 900):** **Start hiring smarter.**
+- **Fila de 3 tarjetas de stat:**
+  - **200M+** — *Profiles indexed* (azul)
+  - **48h** — *Time to first match* (morado)
+  - **−70%** — *Cost reduction* (verde)
+- **CTA:** botón gradiente azul→morado **“Try Upskill for free →”** + separador + texto **upskill.com**.
+- **Imágenes:** `Logo upskill.png`.
+
+---
+
+## 3. Resumen de tiempos (cheat sheet para la línea de tiempo de CapCut)
+
+| # | Escena | Inicio | Fin | Dur | Imagen de `public/` a usar |
+|---|---|---|---|---|---|
+| 1 | Logo Intro | 0,00s | 2,00s | 2,0s | **`Logo upskill.png`** |
+| 2 | Unqualified Candidates. | 2,0s | 5,0s | 3,0s | Ninguna (solo texto) |
+| 3 | Hours Lost to Screening. | 4,9s | 7,9s | 3,0s | Ninguna (solo texto) |
+| 4 | AI Search Agent (teclear) | 7,9s | 14,9s | 7,0s | Ninguna (recrear tarjeta) |
+| 5 | Multi-Source Sweep | 14,9s | 19,9s | 5,0s | Ninguna (recrear gráfico) |
+| 6 | Agent Reasoning (chat) | 19,8s | 25,8s | 6,0s | Ninguna (recrear chat) |
+| 7 | Candidates Flood (lista) | 25,8s | 31,8s | 6,0s | Caras: `pravatar.cc` (no es archivo) |
+| 8 | Candidate Profile | 31,8s | 39,8s | 8,0s | Caras: `pravatar.cc` (no es archivo) |
+| 9 | My Agents | 39,7s | 44,7s | 5,0s | Ninguna (recrear panel) |
+| 10 | My Jobs | 44,7s | 50,7s | 6,0s | Ninguna (recrear panel) |
+| 11 | The Result? | 50,7s | 53,2s | 2,5s | Ninguna (solo texto) |
+| 12 | Top Matches | 53,1s | 59,3s | 6,2s | Caras: `pravatar.cc` (no es archivo) |
+| 13 | The right ones | 59,3s | 64,3s | 5,0s | Caras: `pravatar.cc` (no es archivo) |
+| 14 | Logo Outro / CTA | 64,2s | 70,2s | 6,0s | **`Logo upskill.png`** |
+
+Transición entre todas las escenas: **fundido rápido (fade)**.
+
+---
+
+## 4. Nota honesta sobre la viabilidad en CapCut
+
+- Lo único “seleccionable” como asset son: **`Logo upskill.png`** y las **3 pistas de audio**. Todo lo demás (textos, tarjetas, gráficos, contadores, cursores, líneas) está **dibujado por código** y en CapCut hay que **recrearlo a mano** con cajas de texto y formas.
+- Las **caras** salen de `pravatar.cc` (no son archivos); descárgalas si las quieres idénticas.
+- Una alternativa más fiel y rápida: **renderizar cada escena a un MP4** desde Remotion e importarlas como clips. Si quieres esa opción, se puede preparar.
+
+
+---
+
