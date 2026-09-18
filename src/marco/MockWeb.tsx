@@ -59,7 +59,7 @@ const entre = (f: number, a: number, b: number, fps: number) =>
   interpolate(f, [a * fps, b * fps], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 
 // ── piezas comunes ────────────────────────────────────────────────────────────
-const Circulos: React.FC = () => (
+export const Circulos: React.FC = () => (
   <AbsoluteFill style={{ overflow: "hidden" }}>
     {[1500, 1050, 640].map((d) => (
       <div
@@ -79,7 +79,7 @@ const Circulos: React.FC = () => (
   </AbsoluteFill>
 );
 
-const Cabecera: React.FC = () => (
+export const Cabecera: React.FC = () => (
   <div
     style={{
       position: "absolute",
@@ -112,7 +112,7 @@ const Cabecera: React.FC = () => (
   </div>
 );
 
-const Cursor: React.FC<{ x: number; y: number; click: number }> = ({ x, y, click }) => (
+export const Cursor: React.FC<{ x: number; y: number; click: number }> = ({ x, y, click }) => (
   <div style={{ position: "absolute", left: x, top: y, zIndex: 10 }}>
     {click > 0 && click < 1 && (
       <div

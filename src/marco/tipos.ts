@@ -58,4 +58,5 @@ export type MarcoProps = {
   efectos: Efecto[];
   volumenEfectos: number; // multiplica el volumen de todos los efectos
   duracionSinVideo: number;
+  maqueta?: "pedir-busqueda" | "resultados"; // qué réplica se ve cuando no hay grabación
 };
