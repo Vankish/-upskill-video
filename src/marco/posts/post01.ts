@@ -79,5 +79,5 @@ export const post01: MarcoProps = {
     { t: 28.6, archivo: "sfx/sfx-whoosh.wav", volumen: 0.3 },
     { t: 29, archivo: "sfx/sfx-success.wav", volumen: 0.5 },
   ],
-  duracionSinVideo: 34,
+  duracionSinVideo: 31,
 };
