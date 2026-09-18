@@ -2,7 +2,7 @@ import { encuadrar } from "../layout";
 import type { MarcoProps } from "../tipos";
 
 // Post 2 — "Qué haces cuando llegan los perfiles": revisar el porqué, dejarlo buscando solo
-// con un tope de gasto y mandar los nuevos a una campaña.
+// con un tope de gasto y (la campaña va en el post 3).
 // Maqueta (MockResultados) calcada de la app real de Orbit, con la estética de connectupskill.
 
 const W = 1440;
@@ -12,7 +12,6 @@ const cam = (t: number, rect: [number, number, number, number]) => encuadrar(t, 
 const LISTA: [number, number, number, number] = [240, 50, 1200, 1010];
 const TARJETA: [number, number, number, number] = [250, 300, 1190, 930];
 const MONITOR: [number, number, number, number] = [400, 60, 1040, 800];
-const DESTINO: [number, number, number, number] = [380, 250, 1180, 800];
 
 const clic = (t: number, volumen = 0.6) => ({ t, archivo: "sfx/Confirmation CLik.mp3", volumen });
 const barrido = (t: number, volumen = 0.3) => ({ t, archivo: "sfx/sfx-whoosh.wav", volumen });
@@ -35,10 +34,6 @@ export const post02: MarcoProps = {
     cam(13.1, MONITOR),
     cam(17.5, MONITOR),
     cam(18.3, LISTA),
-    cam(22.2, LISTA),
-    cam(23.1, DESTINO),
-    cam(27, DESTINO),
-    cam(27.9, LISTA),
   ],
   rotulos: [
     { desde: 0, texto: "Empiezan a llegar los perfiles" },
@@ -47,8 +42,6 @@ export const post02: MarcoProps = {
     { desde: 11.4, texto: "¿Te gustan? Déjalo buscando" },
     { desde: 14.2, texto: "Tú pones el tope de gasto" },
     { desde: 18, texto: "Y sigue buscando solo" },
-    { desde: 22.3, texto: "Los nuevos, a tu campaña" },
-    { desde: 27.3, texto: "Tú entras cuando te responden" },
   ],
   resaltados: [],
   difuminados: [],
@@ -73,13 +66,6 @@ export const post02: MarcoProps = {
     { t: 17.5, archivo: "sfx/sfx-success.wav", volumen: 0.45 },
     barrido(18.3),
     ...[19, 19.7, 20.4].map((t) => ({ t, archivo: "sfx/sfx-ping.wav", volumen: 0.4 })),
-    clic(22.9),
-    barrido(23, 0.35),
-    clic(24.2, 0.5),
-    clic(25.4),
-    { t: 25.7, archivo: "sfx/sfx-success.wav", volumen: 0.5 },
-    clic(27.1, 0.5),
-    barrido(27.9),
   ],
-  duracionSinVideo: 31,
+  duracionSinVideo: 23,
 };

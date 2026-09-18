@@ -465,7 +465,7 @@ export const MockResultados: React.FC = () => {
       {oMonitor > 0 && <VentanaMonitor o={oMonitor} presupuesto={presupuesto} per={per} pulsado={pulsadoEn(T2.clickActivar)} foco={foco} />}
       {oDestino > 0 && <VentanaDestino o={oDestino} elegido={s >= T2.clickHeyReach} pulsado={pulsadoEn(T2.clickContinue) || pulsadoEn(T2.clickDone)} conectado={conectado} />}
 
-      {s >= 2.6 && s < 28.6 && <Cursor x={cx} y={cy} click={click} />}
+      {s >= 2.6 && s < 28.6 && !(s >= 19.2 && s < 22.3) && <Cursor x={cx} y={cy} click={click} />}
     </AbsoluteFill>
   );
 };
