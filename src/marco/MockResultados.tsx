@@ -2,299 +2,346 @@ import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remo
 import { AZUL, AZUL_CLARO, DEGRADADO, FUENTE, OSCURO } from "./estilo";
 import { Cabecera, Circulos, Cursor } from "./MockWeb";
 
-// Post 2 — la página de resultados después de "Start Search".
-// ⚠️ Maqueta INVENTADA: la web real no enseña resultados sin sesión. Las piezas salen de lo que
-// Orbit tiene de verdad (justificación por criterio, "más como estos", listas que se vuelcan a
-// HeyReach), pero la disposición en pantalla es nuestra. Nombres y empresas inventados.
+// Post 2 — página de resultados de una búsqueda.
+// Estructura copiada de la app real de Orbit (orbitpeople.ai/searches/…, vista el 18-sept):
+// barra STRATEGIES / RESULTS / MATCHING / MONITORING, "Set up where these people go",
+// tarjetas con Strong match + "N criteria met", Details (Title, Company, Location, LinkedIn) y
+// una línea por criterio con ✓ y el porqué; ventana "Keep this search running" (Budget USD + Per
+// day/week) y ventana "Where do these people go?" (HeyReach · Connected / Ashby).
+// Pasada a la estética clara de connectupskill.com. Nombres, empresas y enlaces INVENTADOS.
 
-const GRIS_BORDE = "#DEE2E6";
-const GRIS_TEXTO = "#868E96";
-const VERDE = "#2F9E44";
-const VERDE_CLARO = "#EBFBEE";
-const SKELETON = "#E9ECEF";
+const GRIS_BORDE = "#E4E7EC";
+const GRIS_TEXTO = "#667085";
+const VERDE = "#12B76A";
+const VERDE_OSCURO = "#039855";
+const VERDE_CLARO = "#ECFDF3";
 
-const COLORES = ["rgb(0, 0, 255)", "rgb(0, 128, 0)", "rgb(255, 165, 0)", "rgb(255, 0, 0)", "rgb(238, 130, 238)"];
+const X = 260; // columna principal
+const ANCHO_COL = 920;
 
-type Perfil = { nombre: string; iniciales: string; puesto: string; motivo: string; cumple: number };
+type Perfil = { nombre: string; puesto: string; empresa: string; ciudad: string; criterios: number };
 
 const PERFILES: Perfil[] = [
-  { nombre: "Laura M.", iniciales: "LM", puesto: "Directora comercial · Software de RRHH · Madrid", motivo: "8 años vendiendo software a equipos de RRHH; montó el equipo de ventas desde cero.", cumple: 5 },
-  { nombre: "Marc P.", iniciales: "MP", puesto: "Head of Sales · SaaS B2B · Barcelona", motivo: "Vende a directores de personas desde 2018; trabaja en inglés a diario.", cumple: 5 },
-  { nombre: "Sergio R.", iniciales: "SR", puesto: "Director de ventas · Startup HR tech · Valencia", motivo: "Primer comercial de la startup; hoy dirige un equipo de 6.", cumple: 4 },
-  { nombre: "Ana G.", iniciales: "AG", puesto: "Sales Manager · Software de nóminas · Madrid", motivo: "6 años vendiendo a RRHH en empresas medianas.", cumple: 4 },
+  { nombre: "Laura M.", puesto: "Directora comercial", empresa: "Software de RRHH", ciudad: "Madrid", criterios: 5 },
+  { nombre: "Marc P.", puesto: "Head of Sales", empresa: "SaaS B2B", ciudad: "Barcelona", criterios: 5 },
+  { nombre: "Sergio R.", puesto: "Director de ventas", empresa: "Startup HR tech", ciudad: "Valencia", criterios: 5 },
+  { nombre: "Ana G.", puesto: "Sales Manager", empresa: "Software de nóminas", ciudad: "Madrid", criterios: 4 },
+  { nombre: "Pablo V.", puesto: "Country Manager", empresa: "Plataforma de talento", ciudad: "Bilbao", criterios: 4 },
+  { nombre: "Nerea C.", puesto: "Directora de ventas", empresa: "SaaS de formación", ciudad: "Sevilla", criterios: 4 },
 ];
 
 const NUEVOS: Perfil[] = [
-  { nombre: "Jordi T.", iniciales: "JT", puesto: "Director comercial · Software de talento · Barcelona", motivo: "Parecido a los que marcaste: vende a RRHH y montó su equipo.", cumple: 5 },
-  { nombre: "Elena S.", iniciales: "ES", puesto: "Head of Sales Iberia · HR SaaS · Madrid", motivo: "Parecido a los que marcaste: startup, inglés, equipo propio.", cumple: 5 },
+  { nombre: "Jordi T.", puesto: "Director comercial", empresa: "Software de talento", ciudad: "Barcelona", criterios: 5 },
+  { nombre: "Elena S.", puesto: "Head of Sales Iberia", empresa: "HR SaaS", ciudad: "Madrid", criterios: 5 },
+  { nombre: "Iván R.", puesto: "Sales Director", empresa: "Software de selección", ciudad: "Zaragoza", criterios: 4 },
 ];
 
-const MOTIVOS = [
-  { criterio: "Dirección comercial en software, España, 5+ años", porque: "Directora comercial desde 2017 en una empresa de software de Madrid." },
-  { criterio: "Ha vendido a departamentos de RRHH", porque: "Su cartera son directores de personas de empresas medianas." },
-  { criterio: "Inglés fluido", porque: "Cuentas internacionales; perfil y publicaciones en inglés." },
-  { criterio: "Startup y equipo desde cero (preferible)", porque: "Primera comercial de la empresa; hoy lleva un equipo de 7." },
-  { criterio: "No viene de grandes consultoras", porque: "Toda su carrera en empresas de producto." },
+const DETALLES: [string, string][] = [
+  ["Title", "Directora comercial"],
+  ["Company", "Software de RRHH (40 empleados)"],
+  ["Location", "Madrid, Spain"],
+  ["LinkedIn", "linkedin.com/in/laura-m-••••••"],
 ];
 
-const MENSAJE_CAMPANA =
-  "Hola {{firstName}}, he visto que llevas años vendiendo software a equipos de RRHH. Estamos buscando a alguien para dirigir ventas en una empresa de software en Barcelona. ¿Te apetece que te cuente?";
+const CRITERIOS: [string, string][] = [
+  ["Dirección comercial en software, España, 5+ años", "Directora comercial desde 2017 en una empresa de software de Madrid."],
+  ["Ha vendido a departamentos de RRHH", "Su empresa vende software a equipos de RRHH; ella lleva esas cuentas."],
+  ["Inglés fluido", "Lleva cuentas internacionales y su perfil está escrito en inglés."],
+  ["Startup y equipo desde cero (preferible)", "Primera comercial de la empresa; hoy dirige un equipo de 7."],
+  ["No viene de grandes consultoras", "Toda su carrera en empresas de producto, ninguna consultora."],
+];
 
 // Guion en segundos
 export const T2 = {
-  tarjetas: [0.4, 0.8, 1.2, 1.6],
-  clickPerfil: 4.3,
-  motivos: [5, 5.6, 6.2, 6.8, 7.4],
-  cierraDetalle: 10.2,
-  likes: [11, 11.8, 12.6],
-  clickMas: 14.6,
-  nuevos: [16.2, 16.7],
-  clickCampana: 19.2,
-  clickCrear: 24.4,
-  exito: 24.8,
+  tarjetas: [0.3, 0.6, 0.9, 1.2, 1.5, 1.8],
+  abre: 4,
+  criterios: [4.7, 5.2, 5.7, 6.2, 6.7],
+  linkedin: [8.2, 10.4],
+  cierra: 11,
+  clickMonitor: 12.8,
+  clickPresupuesto: 14,
+  escribe5: 14.3,
+  clickPer: 15.2,
+  eligeDia: 15.6,
+  clickActivar: 17.1,
+  nuevos: [19, 19.7, 20.4],
+  clickSetup: 22.9,
+  clickHeyReach: 24.2,
+  clickContinue: 25.4,
+  conectado: 25.7,
+  clickDone: 27.1,
 };
+
+const MODAL = { left: 440, top: 260, width: 560, height: 520 };
+
+// Recorrido del cursor: [segundo, x, y]
+const RUTA: [number, number, number][] = [
+  [2.6, 1000, 900],
+  [3.8, 560, 422],
+  [7.6, 560, 422],
+  [8.2, 560, 617],
+  [10.4, 560, 617],
+  [10.8, 560, 422],
+  [11.4, 560, 422],
+  [12.6, 745, 110],
+  [13.4, 745, 110],
+  [13.9, 908, 410],
+  [14.9, 908, 410],
+  [15.1, 928, 460],
+  [16.6, 928, 460],
+  [17, 908, 740],
+  [17.8, 908, 740],
+  [19, 1150, 950],
+  [22.2, 1150, 950],
+  [22.8, 1110, 334],
+  [23.6, 1110, 334],
+  [24.1, 700, 428],
+  [24.8, 700, 428],
+  [25.3, 903, 740],
+  [27.4, 903, 740],
+  [28.4, 1150, 980],
+];
+
+const CLICKS = [T2.abre, T2.cierra, T2.clickMonitor, T2.clickPresupuesto, T2.clickPer, T2.clickActivar, T2.clickSetup, T2.clickHeyReach, T2.clickContinue, T2.clickDone];
 
 const entre = (f: number, a: number, b: number, fps: number) =>
   interpolate(f, [a * fps, b * fps], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 
-// Recorrido del cursor: [segundo, x, y]
-const RUTA: [number, number, number][] = [
-  [3, 700, 700],
-  [4.1, 330, 270],
-  [9.6, 330, 270],
-  [10.8, 889, 270],
-  [11.5, 889, 270],
-  [11.7, 889, 446],
-  [12.3, 889, 446],
-  [12.5, 889, 622],
-  [13.8, 889, 622],
-  [14.4, 625, 186],
-  [18.4, 625, 186],
-  [19, 835, 186],
-  [20.5, 835, 186],
-  [23.6, 720, 850],
-  [26, 720, 850],
-];
-
-const Tick: React.FC<{ color: string; size?: number }> = ({ color, size = 14 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+const Tick: React.FC<{ color: string; size?: number; grosor?: number }> = ({ color, size = 14, grosor = 3 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={grosor} strokeLinecap="round" strokeLinejoin="round">
     <path d="M5 12.5l4.5 4.5L19 7.5" />
   </svg>
 );
 
-const Corazon: React.FC<{ lleno: boolean }> = ({ lleno }) => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill={lleno ? AZUL : "none"} stroke={AZUL} strokeWidth="2" strokeLinejoin="round">
-    <path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" />
+const Estrella: React.FC = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={GRIS_TEXTO} strokeWidth="1.8" strokeLinejoin="round">
+    <path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" />
   </svg>
 );
 
-const Tarjeta: React.FC<{ p: Perfil; top: number; o: number; like: boolean; seleccionada: boolean; nuevo: boolean }> = ({ p, top, o, like, seleccionada, nuevo }) => (
+const PulgarAbajo: React.FC = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={GRIS_TEXTO} strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round">
+    <path d="M10 15v4a3 3 0 0 0 3 3l4-9V3H5.7a2 2 0 0 0-2 1.7l-1.4 9A2 2 0 0 0 4.3 16H10zM17 3h2.7A2.3 2.3 0 0 1 22 5v6a2.3 2.3 0 0 1-2.3 2H17" />
+  </svg>
+);
+
+const Chip: React.FC<{ texto: string; lleno?: boolean; color?: string }> = ({ texto, lleno = false, color = VERDE_OSCURO }) => (
   <div
     style={{
-      position: "absolute",
-      left: 76,
-      top,
-      width: 852,
-      height: 163,
-      borderRadius: 16,
-      border: `${seleccionada ? 2 : 1}px solid ${seleccionada ? AZUL : GRIS_BORDE}`,
-      background: "#fff",
-      opacity: o,
-      transform: `translateY(${(1 - o) * 14}px)`,
-      boxShadow: seleccionada ? "0 6px 24px rgba(34,139,230,0.18)" : "none",
-    }}
-  >
-    <div style={{ position: "absolute", left: 16, top: 16, width: 52, height: 52, borderRadius: 26, background: DEGRADADO, color: "#fff", fontSize: 18, fontWeight: 600, display: "flex", alignItems: "center", justifyContent: "center" }}>
-      {p.iniciales}
-    </div>
-    <div style={{ position: "absolute", left: 80, top: 16, fontSize: 19, fontWeight: 600, color: OSCURO, display: "flex", alignItems: "center", gap: 10 }}>
-      {p.nombre}
-      {nuevo && (
-        <span style={{ fontSize: 11, fontWeight: 600, color: AZUL, background: AZUL_CLARO, borderRadius: 999, padding: "2px 8px" }}>Nuevo</span>
-      )}
-    </div>
-    <div style={{ position: "absolute", left: 80, top: 45, fontSize: 14, color: "#475467" }}>{p.puesto}</div>
-    <div style={{ position: "absolute", left: 614, top: 21, height: 42, padding: "0 14px", borderRadius: 999, background: p.cumple === 5 ? VERDE_CLARO : "#FFF9DB", color: p.cumple === 5 ? VERDE : "#E67700", fontSize: 13, fontWeight: 600, display: "flex", alignItems: "center", gap: 6 }}>
-      <Tick color={p.cumple === 5 ? VERDE : "#E67700"} />
-      {p.cumple}/5 criterios
-    </div>
-    <div style={{ position: "absolute", left: 792, top: 21, width: 42, height: 42, borderRadius: 21, border: `1px solid ${like ? AZUL : GRIS_BORDE}`, background: like ? AZUL_CLARO : "#fff", display: "flex", alignItems: "center", justifyContent: "center" }}>
-      <Corazon lleno={like} />
-    </div>
-    <div style={{ position: "absolute", left: 16, top: 84, display: "flex", gap: 8 }}>
-      {COLORES.map((c, i) => (
-        <div key={c} style={{ width: 22, height: 22, borderRadius: 11, background: i < p.cumple ? c : "#F1F3F5", display: "flex", alignItems: "center", justifyContent: "center" }}>
-          {i < p.cumple ? <Tick color="#fff" size={12} /> : null}
-        </div>
-      ))}
-    </div>
-    <div style={{ position: "absolute", left: 16, top: 118, width: 818, fontSize: 14, lineHeight: "20px", color: "#344054" }}>
-      <b style={{ fontWeight: 600 }}>Por qué: </b>
-      {p.motivo}
-    </div>
-  </div>
-);
-
-const Esqueleto: React.FC<{ top: number; brillo: number }> = ({ top, brillo }) => {
-  const barra = (s: React.CSSProperties) => (
-    <div style={{ position: "absolute", borderRadius: 4, background: `linear-gradient(90deg, ${SKELETON} ${brillo - 20}%, #F8F9FA ${brillo}%, ${SKELETON} ${brillo + 20}%)`, ...s }} />
-  );
-  return (
-    <div style={{ position: "absolute", left: 76, top, width: 852, height: 163, borderRadius: 16, border: `1px solid ${GRIS_BORDE}`, background: "#fff" }}>
-      {barra({ left: 16, top: 16, width: 52, height: 52, borderRadius: 26 })}
-      {barra({ left: 80, top: 23, width: 365, height: 20 })}
-      {barra({ left: 80, top: 45, width: 281, height: 16 })}
-      {barra({ left: 16, top: 112, width: 818, height: 14 })}
-      {barra({ left: 16, top: 132, width: 753, height: 14 })}
-    </div>
-  );
-};
-
-const PanelCriterios: React.FC = () => (
-  <div style={{ position: "absolute", left: 948, top: 80, width: 416, height: 520, borderRadius: 8, border: `1px solid ${GRIS_BORDE}`, background: "#fff" }}>
-    <div style={{ position: "absolute", left: 16, top: 16, fontSize: 14, fontWeight: 600 }}>Criteria</div>
-    <div style={{ position: "absolute", left: 16, top: 38, fontSize: 12, color: GRIS_TEXTO }}>Filter for candidates that match this criteria</div>
-    {MOTIVOS.map((m, i) => (
-      <div key={i} style={{ position: "absolute", left: 16, top: 72 + i * 86, width: 384, height: 74, borderRadius: 4, border: "1px solid #CED4DA", borderLeft: `4px solid ${COLORES[i]}`, padding: 8, fontSize: 14, lineHeight: "18.6px" }}>
-        {m.criterio}
-      </div>
-    ))}
-  </div>
-);
-
-const PanelDetalle: React.FC<{ o: number; frame: number; fps: number }> = ({ o, frame, fps }) => (
-  <div style={{ position: "absolute", left: 948, top: 80, width: 416, height: 900, borderRadius: 8, border: `2px solid ${AZUL}`, background: "#fff", opacity: o, transform: `translateX(${(1 - o) * 30}px)`, boxShadow: "0 10px 40px rgba(34,139,230,0.15)" }}>
-    <div style={{ position: "absolute", left: 18, top: 18, width: 52, height: 52, borderRadius: 26, background: DEGRADADO, color: "#fff", fontSize: 18, fontWeight: 600, display: "flex", alignItems: "center", justifyContent: "center" }}>LM</div>
-    <div style={{ position: "absolute", left: 82, top: 18, fontSize: 20, fontWeight: 600, color: OSCURO }}>Laura M.</div>
-    <div style={{ position: "absolute", left: 82, top: 48, width: 320, fontSize: 13, color: "#475467" }}>Directora comercial · Software de RRHH</div>
-    <div style={{ position: "absolute", left: 18, top: 96, fontSize: 15, fontWeight: 600, color: OSCURO }}>Por qué está aquí</div>
-    {MOTIVOS.map((m, i) => {
-      const a = entre(frame, T2.motivos[i], T2.motivos[i] + 0.3, fps);
-      return (
-        <div key={i} style={{ position: "absolute", left: 18, top: 130 + i * 150, width: 380, opacity: a, transform: `translateY(${(1 - a) * 8}px)` }}>
-          <div style={{ borderLeft: `4px solid ${COLORES[i]}`, paddingLeft: 12 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14, fontWeight: 600, color: OSCURO, lineHeight: "20px" }}>
-              <div style={{ width: 20, height: 20, borderRadius: 10, background: VERDE, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                <Tick color="#fff" size={12} />
-              </div>
-              {m.criterio}
-            </div>
-            <div style={{ marginTop: 8, fontSize: 14, lineHeight: "21px", color: "#344054" }}>{m.porque}</div>
-          </div>
-        </div>
-      );
-    })}
-  </div>
-);
-
-const Boton: React.FC<{ left: number; width: number; texto: string; lleno: boolean; pulsado: boolean }> = ({ left, width, texto, lleno, pulsado }) => (
-  <div
-    style={{
-      position: "absolute",
-      left,
-      top: 164,
-      width,
-      height: 44,
-      borderRadius: 8,
-      background: lleno ? DEGRADADO : "#fff",
-      border: lleno ? "none" : `1px solid ${AZUL}`,
-      color: lleno ? "#fff" : AZUL,
-      fontSize: 15,
+      height: 26,
+      padding: "0 10px",
+      borderRadius: 999,
+      border: `1px solid ${lleno ? color : color}`,
+      background: lleno ? color : "#fff",
+      color: lleno ? "#fff" : color,
+      fontSize: 13,
       fontWeight: 600,
       display: "flex",
       alignItems: "center",
-      justifyContent: "center",
-      filter: pulsado ? "brightness(0.9)" : "none",
     }}
   >
     {texto}
   </div>
 );
 
-const Modal: React.FC<{ o: number; exito: number; pulsado: boolean }> = ({ o, exito, pulsado }) => (
-  <AbsoluteFill style={{ background: `rgba(16,24,40,${0.35 * o})` }}>
-    <div
-      style={{
-        position: "absolute",
-        left: 400,
-        top: 230,
-        width: 640,
-        height: 660,
-        borderRadius: 16,
-        background: "#fff",
-        opacity: o,
-        transform: `scale(${0.96 + 0.04 * o})`,
-        boxShadow: "0 20px 60px rgba(16,24,40,0.25)",
-      }}
-    >
-      <div style={{ position: "absolute", left: 32, top: 28, fontSize: 24, fontWeight: 700, color: OSCURO }}>Crear campaña</div>
-      <div style={{ position: "absolute", left: 32, top: 66, fontSize: 14, color: "#475467" }}>Los perfiles de esta lista se envían a una campaña de LinkedIn.</div>
+const ALTO_CERRADA = 86;
+const ALTO_ABIERTA = 530;
 
-      <div style={{ position: "absolute", left: 32, top: 112, fontSize: 13, fontWeight: 600, color: OSCURO }}>Destino</div>
-      <div style={{ position: "absolute", left: 32, top: 136, width: 576, height: 52, borderRadius: 8, border: `1px solid ${AZUL}`, background: AZUL_CLARO, display: "flex", alignItems: "center", padding: "0 16px", gap: 12, fontSize: 16, fontWeight: 600, color: OSCURO }}>
-        <div style={{ width: 28, height: 28, borderRadius: 6, background: "#0A66C2", color: "#fff", fontSize: 15, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center" }}>in</div>
-        HeyReach · campañas en LinkedIn
-        <div style={{ marginLeft: "auto" }}>
-          <Tick color={AZUL} size={18} />
+const Tarjeta: React.FC<{ p: Perfil; top: number; o: number; abierta: number; nuevo: boolean; frame: number; fps: number; brilloLinkedin: number }> = ({
+  p,
+  top,
+  o,
+  abierta,
+  nuevo,
+  frame,
+  fps,
+  brilloLinkedin,
+}) => (
+  <div
+    style={{
+      position: "absolute",
+      left: X,
+      top,
+      width: ANCHO_COL,
+      height: ALTO_CERRADA + (ALTO_ABIERTA - ALTO_CERRADA) * abierta,
+      overflow: "hidden",
+      borderRadius: 14,
+      border: `1px solid ${abierta > 0 ? AZUL : nuevo ? "#A6D4FA" : GRIS_BORDE}`,
+      background: nuevo ? "#F5FAFF" : "#fff",
+      opacity: o,
+      transform: `translateY(${(1 - o) * 14}px)`,
+      boxShadow: abierta > 0 ? "0 8px 30px rgba(34,139,230,0.14)" : "0 1px 2px rgba(16,24,40,0.04)",
+    }}
+  >
+    <div style={{ position: "absolute", left: 18, top: 22 }}>
+      <Estrella />
+    </div>
+    <div style={{ position: "absolute", left: 48, top: 22 }}>
+      <PulgarAbajo />
+    </div>
+    <div style={{ position: "absolute", left: 80, top: 14, width: 36, height: 36, borderRadius: 18, background: AZUL_CLARO, color: AZUL, fontSize: 15, fontWeight: 600, display: "flex", alignItems: "center", justifyContent: "center" }}>
+      {p.nombre[0]}
+    </div>
+    <div style={{ position: "absolute", left: 128, top: 16, fontSize: 20, fontWeight: 600, color: OSCURO, display: "flex", alignItems: "center", gap: 10 }}>
+      {p.nombre}
+      {nuevo && <span style={{ fontSize: 12, fontWeight: 600, color: "#fff", background: AZUL, borderRadius: 999, padding: "2px 9px" }}>new</span>}
+    </div>
+    <div style={{ position: "absolute", left: 128, top: 50, fontSize: 14, color: GRIS_TEXTO }}>
+      {p.puesto} · {p.empresa} · {p.ciudad}
+    </div>
+    <div style={{ position: "absolute", right: 18, top: 18, display: "flex", gap: 8 }}>
+      <Chip texto={p.criterios === 5 ? "Strong match" : "Good match"} color={p.criterios === 5 ? VERDE_OSCURO : "#DC6803"} />
+      <Chip texto={`${p.criterios} criteria met`} lleno color={p.criterios === 5 ? VERDE : "#F79009"} />
+    </div>
+
+    {abierta > 0 && (
+      <div style={{ opacity: abierta }}>
+        <div style={{ position: "absolute", left: 18, top: 92, fontSize: 14, color: GRIS_TEXTO }}>▲ Details</div>
+        {DETALLES.map(([k, v], i) => {
+          const esLinkedin = k === "LinkedIn";
+          return (
+            <div key={k} style={{ position: "absolute", left: 18, top: 124 + i * 30, display: "flex", fontSize: 15 }}>
+              <div style={{ width: 110, color: GRIS_TEXTO, fontSize: 13, lineHeight: "22px" }}>{k}</div>
+              <div
+                style={{
+                  color: esLinkedin ? AZUL : OSCURO,
+                  textDecoration: esLinkedin && brilloLinkedin > 0 ? "underline" : "none",
+                  background: esLinkedin ? `rgba(34,139,230,${0.12 * brilloLinkedin})` : "none",
+                  borderRadius: 6,
+                  padding: "0 6px",
+                  marginLeft: -6,
+                  lineHeight: "22px",
+                }}
+              >
+                {v}
+              </div>
+            </div>
+          );
+        })}
+        <div style={{ position: "absolute", left: 18, top: 252, width: ANCHO_COL - 36, height: 1, background: GRIS_BORDE }} />
+        {CRITERIOS.map(([c, porque], i) => {
+          const a = entre(frame, T2.criterios[i], T2.criterios[i] + 0.3, fps);
+          return (
+            <div key={c} style={{ position: "absolute", left: 18, top: 268 + i * 50, width: ANCHO_COL - 40, display: "flex", gap: 10, opacity: a, transform: `translateY(${(1 - a) * 6}px)` }}>
+              <div style={{ marginTop: 3 }}>
+                <Tick color={VERDE} size={16} />
+              </div>
+              <div style={{ fontSize: 15, lineHeight: "22px", color: GRIS_TEXTO }}>
+                <b style={{ color: OSCURO, fontWeight: 600 }}>{c}</b> — {porque}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    )}
+  </div>
+);
+
+const Dato: React.FC<{ left: number; etiqueta: string; children: React.ReactNode }> = ({ left, etiqueta, children }) => (
+  <div style={{ position: "absolute", left, top: 76 }}>
+    <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: 0.6, color: GRIS_TEXTO }}>{etiqueta}</div>
+    <div style={{ marginTop: 4, display: "flex", alignItems: "baseline", gap: 6 }}>{children}</div>
+  </div>
+);
+
+const Boton: React.FC<{ texto: string; primario?: boolean; pulsado?: boolean; style: React.CSSProperties }> = ({ texto, primario = false, pulsado = false, style }) => (
+  <div
+    style={{
+      position: "absolute",
+      height: 40,
+      borderRadius: 8,
+      background: primario ? DEGRADADO : "#fff",
+      border: primario ? "none" : `1px solid ${GRIS_BORDE}`,
+      color: primario ? "#fff" : OSCURO,
+      fontSize: 15,
+      fontWeight: 600,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      filter: pulsado ? "brightness(0.9)" : "none",
+      ...style,
+    }}
+  >
+    {texto}
+  </div>
+);
+
+const VentanaMonitor: React.FC<{ o: number; presupuesto: string; per: string; pulsado: boolean; foco: "presupuesto" | "per" | null }> = ({ o, presupuesto, per, pulsado, foco }) => (
+  <AbsoluteFill style={{ background: `rgba(16,24,40,${0.3 * o})` }}>
+    <div style={{ position: "absolute", ...MODAL, borderRadius: 16, background: "#fff", opacity: o, transform: `scale(${0.96 + 0.04 * o})`, boxShadow: "0 20px 60px rgba(16,24,40,0.22)" }}>
+      <div style={{ position: "absolute", left: 24, top: 22, fontSize: 21, fontWeight: 700, color: OSCURO }}>Keep this search running</div>
+      <div style={{ position: "absolute", left: 24, top: 62, width: 500, fontSize: 15, lineHeight: "23px", color: GRIS_TEXTO }}>
+        Set how much you&apos;re willing to spend and how often. You can change or stop it at any time.
+      </div>
+
+      <div style={{ position: "absolute", left: 24, top: 142, fontSize: 15, color: OSCURO }}>Budget (USD)</div>
+      <div style={{ position: "absolute", left: 400, top: 132, width: 136, height: 38, borderRadius: 8, border: `${foco === "presupuesto" ? 2 : 1}px solid ${foco === "presupuesto" ? AZUL : "#D0D5DD"}`, fontSize: 17, display: "flex", alignItems: "center", justifyContent: "flex-end", padding: "0 12px", color: OSCURO }}>
+        {presupuesto}
+      </div>
+      <div style={{ position: "absolute", left: 24, top: 192, fontSize: 15, color: OSCURO }}>Per</div>
+      <div style={{ position: "absolute", left: 440, top: 182, width: 96, height: 38, borderRadius: 8, border: `${foco === "per" ? 2 : 1}px solid ${foco === "per" ? AZUL : "#D0D5DD"}`, fontSize: 16, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 12px", color: OSCURO }}>
+        {per}
+        <span style={{ fontSize: 11, color: GRIS_TEXTO }}>▼</span>
+      </div>
+
+      <div style={{ position: "absolute", left: 24, top: 244, width: 512, padding: "14px 16px", borderRadius: 10, background: "#F9FAFB", border: `1px solid ${GRIS_BORDE}`, fontSize: 14, lineHeight: "21px", color: "#475467" }}>
+        <div>Your agent keeps searching on its own and adds people it hasn&apos;t shown you before — nobody on this list is charged for or surfaced twice.</div>
+        <div style={{ marginTop: 10 }}>
+          It spends at most <b style={{ color: OSCURO }}>${presupuesto}</b> per {per}. New matches appear on this page as they arrive.
         </div>
       </div>
 
-      <div style={{ position: "absolute", left: 32, top: 212, fontSize: 13, fontWeight: 600, color: OSCURO }}>Perfiles</div>
-      <div style={{ position: "absolute", left: 32, top: 236, fontSize: 16, color: OSCURO }}>
-        <b>22</b> de la lista <span style={{ color: GRIS_TEXTO }}>(los 20 primeros + 2 nuevos)</span>
+      <Boton texto="Cancel" style={{ left: 250, top: 460, width: 130 }} />
+      <Boton texto="Start monitoring" primario pulsado={pulsado} style={{ left: 390, top: 460, width: 146 }} />
+    </div>
+  </AbsoluteFill>
+);
+
+const VentanaDestino: React.FC<{ o: number; elegido: boolean; pulsado: boolean; conectado: number }> = ({ o, elegido, pulsado, conectado }) => (
+  <AbsoluteFill style={{ background: `rgba(16,24,40,${0.3 * o})` }}>
+    <div style={{ position: "absolute", ...MODAL, borderRadius: 16, background: "#fff", opacity: o, transform: `scale(${0.96 + 0.04 * o})`, boxShadow: "0 20px 60px rgba(16,24,40,0.22)" }}>
+      <div style={{ position: "absolute", left: 24, top: 22, fontSize: 21, fontWeight: 700, color: OSCURO }}>Where do these people go?</div>
+      <div style={{ position: "absolute", left: 24, top: 60, width: 500, fontSize: 15, lineHeight: "23px", color: GRIS_TEXTO }}>
+        Feed <b style={{ color: OSCURO }}>Passes all hard criteria</b> into your ATS or an outreach campaign.
+      </div>
+      <div style={{ position: "absolute", left: 24, top: 106, display: "flex", gap: 10, alignItems: "center", fontSize: 13 }}>
+        <span style={{ padding: "3px 10px", borderRadius: 999, background: AZUL_CLARO, color: AZUL, fontWeight: 600 }}>Destination</span>
+        <span style={{ color: GRIS_TEXTO }}>—</span>
+        <span style={{ color: GRIS_TEXTO }}>Configure</span>
       </div>
 
-      <div style={{ position: "absolute", left: 32, top: 286, fontSize: 13, fontWeight: 600, color: OSCURO }}>Primer mensaje (lo escribe el agente)</div>
-      <div style={{ position: "absolute", left: 32, top: 310, width: 576, height: 150, borderRadius: 8, border: "1px solid #CED4DA", padding: "14px 16px", fontSize: 16, lineHeight: "25px", color: "#344054" }}>
-        {MENSAJE_CAMPANA}
-      </div>
+      {conectado < 1 && (
+        <div style={{ opacity: 1 - conectado }}>
+          <div style={{ position: "absolute", left: 24, top: 140, width: 512, height: 58, borderRadius: 10, border: `${elegido ? 2 : 1}px solid ${elegido ? AZUL : GRIS_BORDE}`, background: elegido ? AZUL_CLARO : "#fff", display: "flex", alignItems: "center", padding: "0 16px", gap: 12 }}>
+            <div style={{ width: 30, height: 30, borderRadius: 7, background: "#0A66C2", color: "#fff", fontSize: 15, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center" }}>in</div>
+            <span style={{ fontSize: 17, fontWeight: 600, color: OSCURO }}>HeyReach</span>
+            <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: 0.6, color: GRIS_TEXTO }}>OUTREACH</span>
+            <span style={{ marginLeft: "auto", fontSize: 14, color: VERDE_OSCURO, display: "flex", alignItems: "center", gap: 6 }}>
+              <Tick color={VERDE_OSCURO} size={14} /> Connected
+            </span>
+          </div>
+          <div style={{ position: "absolute", left: 24, top: 210, width: 512, height: 58, borderRadius: 10, border: `1px solid ${GRIS_BORDE}`, display: "flex", alignItems: "center", padding: "0 16px", gap: 12 }}>
+            <div style={{ width: 30, height: 30, borderRadius: 7, background: "#F2F4F7", color: OSCURO, fontSize: 15, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center" }}>A</div>
+            <span style={{ fontSize: 17, fontWeight: 600, color: OSCURO }}>Ashby</span>
+            <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: 0.6, color: GRIS_TEXTO }}>ATS</span>
+            <span style={{ marginLeft: "auto", fontSize: 14, color: GRIS_TEXTO }}>Needs your key</span>
+          </div>
+        </div>
+      )}
 
-      <div
-        style={{
-          position: "absolute",
-          left: 32,
-          top: 596,
-          width: 576,
-          height: 48,
-          borderRadius: 8,
-          background: exito > 0 ? VERDE : DEGRADADO,
-          color: "#fff",
-          fontSize: 17,
-          fontWeight: 700,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: 8,
-          filter: pulsado ? "brightness(0.9)" : "none",
-        }}
-      >
-        {exito > 0 ? (
-          <>
-            <Tick color="#fff" size={18} /> Campaña creada · 22 perfiles enviados
-          </>
-        ) : (
-          "Crear campaña"
-        )}
-      </div>
+      {conectado > 0 && (
+        <div style={{ position: "absolute", left: 24, top: 150, width: 512, textAlign: "center", opacity: conectado, transform: `translateY(${(1 - conectado) * 8}px)` }}>
+          <div style={{ margin: "0 auto", width: 64, height: 64, borderRadius: 32, background: VERDE_CLARO, display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <Tick color={VERDE_OSCURO} size={32} />
+          </div>
+          <div style={{ marginTop: 16, fontSize: 20, fontWeight: 700, color: OSCURO }}>Connected to HeyReach</div>
+          <div style={{ marginTop: 8, fontSize: 15, lineHeight: "23px", color: GRIS_TEXTO }}>
+            Everyone who passes your criteria goes straight into your LinkedIn campaign — including the new ones.
+          </div>
+        </div>
+      )}
 
-      <div
-        style={{
-          position: "absolute",
-          left: 32,
-          top: 484,
-          width: 576,
-          padding: "14px 16px",
-          borderRadius: 8,
-          background: VERDE_CLARO,
-          fontSize: 15,
-          lineHeight: "22px",
-          color: "#2B8A3E",
-          opacity: exito,
-          transform: `translateY(${(1 - exito) * 8}px)`,
-        }}
-      >
-        Los mensajes salen solos. Tú entras cuando alguien responde con interés.
-      </div>
+      <Boton texto={conectado > 0 ? "Done" : "Continue"} primario pulsado={pulsado} style={{ left: 390, top: 460, width: 146, opacity: elegido ? 1 : 0.5 }} />
     </div>
   </AbsoluteFill>
 );
@@ -302,75 +349,123 @@ const Modal: React.FC<{ o: number; exito: number; pulsado: boolean }> = ({ o, ex
 export const MockResultados: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const s = frame / fps;
 
   const cx = interpolate(frame, RUTA.map((r) => r[0] * fps), RUTA.map((r) => r[1]), { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const cy = interpolate(frame, RUTA.map((r) => r[0] * fps), RUTA.map((r) => r[2]), { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const clicks = [T2.clickPerfil, ...T2.likes, T2.clickMas, T2.clickCampana, T2.clickCrear];
-  const ultimoClick = clicks.filter((c) => frame >= c * fps).pop();
-  const click = ultimoClick === undefined ? 0 : entre(frame, ultimoClick, ultimoClick + 0.4, fps);
-  const pulsadoEn = (t: number) => frame >= t * fps && frame < t * fps + 5;
+  const ultimo = CLICKS.filter((c) => s >= c).pop();
+  const click = ultimo === undefined ? 0 : entre(frame, ultimo, ultimo + 0.4, fps);
+  const pulsadoEn = (t: number) => s >= t && s < t + 0.18;
 
-  const detalle = frame >= T2.clickPerfil * fps && frame < T2.cierraDetalle * fps;
-  const oDetalle = Math.min(entre(frame, T2.clickPerfil, T2.clickPerfil + 0.35, fps), 1 - entre(frame, T2.cierraDetalle - 0.3, T2.cierraDetalle, fps));
-  const marcados = T2.likes.filter((t) => frame >= t * fps).length;
-  const buscandoMas = frame >= T2.clickMas * fps;
-  const brillo = -20 + (((frame - T2.clickMas * fps) / fps) * 90) % 140;
-  const modal = entre(frame, T2.clickCampana, T2.clickCampana + 0.35, fps);
-  const exito = entre(frame, T2.exito, T2.exito + 0.4, fps);
+  const abierta = Math.min(entre(frame, T2.abre, T2.abre + 0.4, fps), 1 - entre(frame, T2.cierra, T2.cierra + 0.4, fps));
+  const brilloLinkedin = Math.min(entre(frame, T2.linkedin[0], T2.linkedin[0] + 0.3, fps), 1 - entre(frame, T2.linkedin[1], T2.linkedin[1] + 0.3, fps));
 
-  const mensaje = !buscandoMas
-    ? "Ya tienes los primeros 20 resultados. Marca los que te encajen y busco más como esos."
-    : frame < T2.nuevos[0] * fps
-      ? "Buscando perfiles parecidos a los 3 que has marcado…"
-      : "He encontrado más perfiles parecidos a los que marcaste. Los tienes arriba del todo.";
+  const oMonitor = Math.min(entre(frame, T2.clickMonitor, T2.clickMonitor + 0.3, fps), 1 - entre(frame, T2.clickActivar + 0.2, T2.clickActivar + 0.5, fps));
+  const monitorOn = s >= T2.clickActivar + 0.3;
+  const presupuesto = s >= T2.escribe5 ? "5" : "0";
+  const per = s >= T2.eligeDia ? "day" : "week";
+  const foco = s >= T2.clickPer ? "per" : s >= T2.clickPresupuesto ? "presupuesto" : null;
 
-  // Cuando llegan los nuevos, se colocan arriba y empujan al resto
-  const nuevosVisibles = NUEVOS.filter((_, i) => frame >= T2.nuevos[i] * fps).length;
-  const esperandoNuevos = buscandoMas && nuevosVisibles < NUEVOS.length;
-  const lista: { p: Perfil; nuevo: boolean; aparece: number }[] = [
-    ...NUEVOS.slice(0, nuevosVisibles).map((p, i) => ({ p, nuevo: true, aparece: T2.nuevos[i] })),
+  const oDestino = Math.min(entre(frame, T2.clickSetup, T2.clickSetup + 0.3, fps), 1 - entre(frame, T2.clickDone + 0.15, T2.clickDone + 0.45, fps));
+  const conectado = entre(frame, T2.conectado, T2.conectado + 0.4, fps);
+
+  const nuevos = NUEVOS.filter((_, i) => s >= T2.nuevos[i]).length;
+  const lista = [
+    ...NUEVOS.slice(0, nuevos).reverse().map((p, i) => ({ p, nuevo: true, aparece: T2.nuevos[nuevos - 1 - i] })),
     ...PERFILES.map((p, i) => ({ p, nuevo: false, aparece: T2.tarjetas[i] })),
   ];
+  const resultados = 20 + nuevos;
+  const encajan = 18 + nuevos;
+
+  let y = 392;
+  const posiciones = lista.map(({ p }) => {
+    const top = y;
+    y += (p === PERFILES[0] ? ALTO_CERRADA + (ALTO_ABIERTA - ALTO_CERRADA) * abierta : ALTO_CERRADA) + 12;
+    return top;
+  });
+
+  const pulso = monitorOn ? 0.5 + 0.5 * Math.sin(frame / 5) : 0;
 
   return (
     <AbsoluteFill style={{ fontFamily: FUENTE, background: "#fff" }}>
       <Circulos />
+
+      {/* lista (debajo de la barra fija) */}
+      {lista.map(({ p, nuevo, aparece }, i) => (
+        <Tarjeta
+          key={p.nombre}
+          p={p}
+          top={posiciones[i]}
+          o={entre(frame, aparece, aparece + 0.35, fps)}
+          abierta={p === PERFILES[0] ? abierta : 0}
+          nuevo={nuevo}
+          frame={frame}
+          fps={fps}
+          brilloLinkedin={brilloLinkedin}
+        />
+      ))}
+
+      <div style={{ position: "absolute", left: X, top: 176, fontSize: 34, fontWeight: 700, color: OSCURO }}>Responsable de ventas · software</div>
+      <div style={{ position: "absolute", left: X, top: 230, width: ANCHO_COL, paddingLeft: 14, borderLeft: `3px solid ${GRIS_BORDE}`, fontSize: 15, lineHeight: "23px", color: GRIS_TEXTO }}>
+        Busco un responsable de ventas para una empresa de software en Barcelona. Tiene que haber vendido a departamentos de RRHH y hablar inglés con soltura…
+      </div>
+
+      <div style={{ position: "absolute", left: X, top: 300, width: ANCHO_COL, height: 66, borderRadius: 12, border: `1px dashed ${conectado > 0 ? VERDE : "#D0D5DD"}`, background: conectado > 0 ? VERDE_CLARO : "#fff" }}>
+        <div style={{ position: "absolute", left: 18, top: 12, fontSize: 16, fontWeight: 600, color: OSCURO }}>
+          {conectado > 0 ? "People go to HeyReach" : "Set up where these people go"}
+        </div>
+        <div style={{ position: "absolute", left: 18, top: 36, fontSize: 13, color: GRIS_TEXTO }}>
+          {conectado > 0 ? "New matches are added to your LinkedIn campaign automatically." : "Feed this list into your ATS or an outreach campaign."}
+        </div>
+        <div style={{ position: "absolute", right: 16, top: 13, height: 38, padding: "0 16px", borderRadius: 8, border: `1px solid ${GRIS_BORDE}`, background: "#fff", fontSize: 15, fontWeight: 600, color: OSCURO, display: "flex", alignItems: "center", filter: pulsadoEn(T2.clickSetup) ? "brightness(0.9)" : "none" }}>
+          {conectado > 0 ? "✓ Connected" : "Set up →"}
+        </div>
+      </div>
+
+      {/* cabecera + barra de estado fijas */}
+      <div style={{ position: "absolute", left: 0, top: 0, width: 1440, height: 146, background: "#fff", borderBottom: `1px solid ${GRIS_BORDE}` }} />
       <Cabecera />
-
-      <div style={{ position: "absolute", left: 76, top: 80, width: 852, height: 64, borderRadius: 8, background: AZUL_CLARO, padding: "10px 18px", display: "flex", flexDirection: "column", justifyContent: "center" }}>
-        <div style={{ fontSize: 14, fontWeight: 600, color: "#000" }}>Agent</div>
-        <div style={{ fontSize: 14, lineHeight: "21px", color: "#000" }}>{mensaje}</div>
+      <Dato left={X} etiqueta="STRATEGIES">
+        <span style={{ fontSize: 26, fontWeight: 700, color: OSCURO }}>7</span>
+      </Dato>
+      <Dato left={X + 130} etiqueta="RESULTS">
+        <span style={{ fontSize: 26, fontWeight: 700, color: OSCURO }}>{resultados}</span>
+      </Dato>
+      <Dato left={X + 240} etiqueta="MATCHING">
+        <span style={{ fontSize: 26, fontWeight: 700, color: OSCURO }}>{encajan}</span>
+        <span style={{ fontSize: 13, color: GRIS_TEXTO }}>of 50 goal</span>
+      </Dato>
+      <div
+        style={{
+          position: "absolute",
+          left: X + 420,
+          top: 68,
+          width: 170,
+          height: 66,
+          borderRadius: 10,
+          border: `1px solid ${monitorOn ? "#A6F4C5" : "#D0D5DD"}`,
+          background: monitorOn ? VERDE_CLARO : pulsadoEn(T2.clickMonitor) ? AZUL_CLARO : "#fff",
+          padding: "8px 12px",
+        }}
+      >
+        <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: 0.6, color: GRIS_TEXTO }}>MONITORING</div>
+        <div style={{ marginTop: 6, display: "flex", alignItems: "center", gap: 7, fontSize: 16 }}>
+          <div style={{ width: 8, height: 8, borderRadius: 4, background: monitorOn ? VERDE : "#98A2B3", boxShadow: monitorOn ? `0 0 0 ${3 * pulso}px rgba(18,183,106,0.25)` : "none" }} />
+          <b style={{ color: monitorOn ? VERDE_OSCURO : GRIS_TEXTO }}>{monitorOn ? "On" : "Off"}</b>
+          <span style={{ color: GRIS_TEXTO }}>{monitorOn ? "$5/day" : "Start"}</span>
+        </div>
+      </div>
+      <div style={{ position: "absolute", left: X + ANCHO_COL - 196, top: 84, height: 34, padding: "0 12px", borderRadius: 8, border: `1px solid ${GRIS_BORDE}`, fontSize: 14, fontWeight: 600, color: OSCURO, display: "flex", alignItems: "center" }}>
+        Export CSV
+      </div>
+      <div style={{ position: "absolute", left: X + ANCHO_COL - 84, top: 88, height: 26, padding: "0 10px", borderRadius: 999, background: monitorOn ? AZUL_CLARO : VERDE_CLARO, color: monitorOn ? AZUL : VERDE_OSCURO, fontSize: 12, fontWeight: 700, display: "flex", alignItems: "center" }}>
+        {monitorOn ? "SEARCHING" : "READY"}
       </div>
 
-      <div style={{ position: "absolute", left: 76, top: 176, fontSize: 16, color: OSCURO }}>
-        <b>{20 + nuevosVisibles}</b> resultados
-        {marcados > 0 && <span style={{ color: AZUL, fontWeight: 600 }}> · {marcados} marcados</span>}
-      </div>
-      <Boton left={520} width={210} texto="Buscar más como estos" lleno={false} pulsado={pulsadoEn(T2.clickMas)} />
-      <Boton left={742} width={186} texto="Crear campaña" lleno pulsado={pulsadoEn(T2.clickCampana)} />
+      {oMonitor > 0 && <VentanaMonitor o={oMonitor} presupuesto={presupuesto} per={per} pulsado={pulsadoEn(T2.clickActivar)} foco={foco} />}
+      {oDestino > 0 && <VentanaDestino o={oDestino} elegido={s >= T2.clickHeyReach} pulsado={pulsadoEn(T2.clickContinue) || pulsadoEn(T2.clickDone)} conectado={conectado} />}
 
-      {esperandoNuevos && <Esqueleto top={228} brillo={brillo} />}
-      {lista.map(({ p, nuevo, aparece }, i) => {
-        const fila = i + (esperandoNuevos ? 1 : 0);
-        const indicePerfil = PERFILES.indexOf(p);
-        return (
-          <Tarjeta
-            key={p.nombre}
-            p={p}
-            top={228 + fila * 176}
-            o={entre(frame, aparece, aparece + 0.35, fps)}
-            like={indicePerfil >= 0 && indicePerfil < marcados}
-            seleccionada={detalle && indicePerfil === 0}
-            nuevo={nuevo}
-          />
-        );
-      })}
-
-      {detalle ? <PanelDetalle o={oDetalle} frame={frame} fps={fps} /> : <PanelCriterios />}
-
-      {modal > 0 && <Modal o={modal} exito={exito} pulsado={pulsadoEn(T2.clickCrear)} />}
-
-      {frame >= 3 * fps && frame < 26.5 * fps && <Cursor x={cx} y={cy} click={click} />}
+      {s >= 2.6 && s < 28.6 && <Cursor x={cx} y={cy} click={click} />}
     </AbsoluteFill>
   );
 };

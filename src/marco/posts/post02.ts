@@ -1,18 +1,21 @@
 import { encuadrar } from "../layout";
 import type { MarcoProps } from "../tipos";
 
-// Post 2 — "Qué haces cuando llegan los perfiles"
-// Maqueta de la página de resultados (MockResultados). ⚠️ Inventada: sin sesión no se ve la web real.
+// Post 2 — "Qué haces cuando llegan los perfiles": revisar el porqué, dejarlo buscando solo
+// con un tope de gasto y mandar los nuevos a una campaña.
+// Maqueta (MockResultados) calcada de la app real de Orbit, con la estética de connectupskill.
 
 const W = 1440;
 const H = 1120;
 const cam = (t: number, rect: [number, number, number, number]) => encuadrar(t, rect, W, H);
 
-const LISTA: [number, number, number, number] = [10, 70, 940, 990];
-const DETALLE: [number, number, number, number] = [470, 60, 1400, 990];
-const MODAL: [number, number, number, number] = [380, 210, 1060, 910];
+const LISTA: [number, number, number, number] = [240, 50, 1200, 1010];
+const TARJETA: [number, number, number, number] = [250, 300, 1190, 930];
+const MONITOR: [number, number, number, number] = [400, 60, 1040, 800];
+const DESTINO: [number, number, number, number] = [380, 250, 1180, 800];
 
 const clic = (t: number, volumen = 0.6) => ({ t, archivo: "sfx/Confirmation CLik.mp3", volumen });
+const barrido = (t: number, volumen = 0.3) => ({ t, archivo: "sfx/sfx-whoosh.wav", volumen });
 
 export const post02: MarcoProps = {
   etiqueta: "CÓMO BUSCA UN AGENTE · 2",
@@ -24,21 +27,28 @@ export const post02: MarcoProps = {
   tramos: [],
   camara: [
     cam(0, LISTA),
-    cam(3.4, LISTA),
-    cam(4.4, DETALLE),
-    cam(9.8, DETALLE),
-    cam(10.5, LISTA),
-    cam(18.7, LISTA),
-    cam(19.6, MODAL),
+    cam(3.6, LISTA),
+    cam(4.5, TARJETA),
+    cam(10.8, TARJETA),
+    cam(11.6, LISTA),
+    cam(12.2, LISTA),
+    cam(13.1, MONITOR),
+    cam(17.5, MONITOR),
+    cam(18.3, LISTA),
+    cam(22.2, LISTA),
+    cam(23.1, DESTINO),
+    cam(27, DESTINO),
+    cam(27.9, LISTA),
   ],
   rotulos: [
     { desde: 0, texto: "Empiezan a llegar los perfiles" },
-    { desde: 3.6, texto: "Abres uno y ves por qué está ahí" },
-    { desde: 10.3, texto: "Marcas los que te encajan" },
-    { desde: 13.9, texto: "Y busca más como esos" },
-    { desde: 18.4, texto: "Luego los mandas a una campaña" },
-    { desde: 21, texto: "El agente escribe el primer mensaje" },
-    { desde: 24.6, texto: "Tú entras cuando te responden" },
+    { desde: 3.4, texto: "Cada uno, con su porqué" },
+    { desde: 7.8, texto: "Y su LinkedIn, para comprobarlo" },
+    { desde: 11.4, texto: "¿Te gustan? Déjalo buscando" },
+    { desde: 14.2, texto: "Tú pones el tope de gasto" },
+    { desde: 18, texto: "Y sigue buscando solo" },
+    { desde: 22.3, texto: "Los nuevos, a tu campaña" },
+    { desde: 27.3, texto: "Tú entras cuando te responden" },
   ],
   resaltados: [],
   difuminados: [],
@@ -46,19 +56,30 @@ export const post02: MarcoProps = {
   volumenMusica: 0.3,
   volumenEfectos: 0.5,
   efectos: [
-    ...[0.4, 0.8, 1.2, 1.6].map((t) => ({ t, archivo: "sfx/sfx-card.wav", volumen: 0.45 })),
-    { t: 3.4, archivo: "sfx/sfx-whoosh.wav", volumen: 0.3 },
-    clic(4.3),
-    { t: 4.4, archivo: "sfx/sfx-panel.wav", volumen: 0.5 },
-    ...[5, 5.6, 6.2, 6.8, 7.4].map((t) => ({ t, archivo: "sfx/sfx-tick.wav", volumen: 0.45 })),
-    { t: 10.2, archivo: "sfx/sfx-whoosh.wav", volumen: 0.3 },
-    ...[11, 11.8, 12.6].map((t) => clic(t, 0.5)),
-    clic(14.6),
-    ...[16.2, 16.7].map((t) => ({ t, archivo: "sfx/sfx-card.wav", volumen: 0.5 })),
-    clic(19.2),
-    { t: 19.3, archivo: "sfx/sfx-whoosh.wav", volumen: 0.35 },
-    clic(24.4),
-    { t: 24.8, archivo: "sfx/sfx-success.wav", volumen: 0.5 },
+    ...[0.3, 0.6, 0.9, 1.2, 1.5, 1.8].map((t) => ({ t, archivo: "sfx/sfx-card.wav", volumen: 0.35 })),
+    barrido(3.6),
+    clic(4),
+    { t: 4.05, archivo: "sfx/sfx-panel.wav", volumen: 0.45 },
+    ...[4.7, 5.2, 5.7, 6.2, 6.7].map((t) => ({ t, archivo: "sfx/sfx-tick.wav", volumen: 0.4 })),
+    { t: 8.2, archivo: "sfx/sfx-pulse.wav", volumen: 0.4 },
+    clic(11, 0.5),
+    barrido(11.6),
+    clic(12.8),
+    barrido(12.9, 0.35),
+    clic(14, 0.5),
+    { t: 14.3, archivo: "sfx/sfx-key.wav", volumen: 0.5 },
+    clic(15.2, 0.5),
+    clic(17.1),
+    { t: 17.5, archivo: "sfx/sfx-success.wav", volumen: 0.45 },
+    barrido(18.3),
+    ...[19, 19.7, 20.4].map((t) => ({ t, archivo: "sfx/sfx-ping.wav", volumen: 0.4 })),
+    clic(22.9),
+    barrido(23, 0.35),
+    clic(24.2, 0.5),
+    clic(25.4),
+    { t: 25.7, archivo: "sfx/sfx-success.wav", volumen: 0.5 },
+    clic(27.1, 0.5),
+    barrido(27.9),
   ],
-  duracionSinVideo: 29,
+  duracionSinVideo: 31,
 };
