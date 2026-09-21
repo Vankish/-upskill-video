@@ -1,6 +1,6 @@
 import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import { AZUL, AZUL_CLARO, DEGRADADO, FUENTE, OSCURO } from "./estilo";
-import { Cabecera, Circulos, Cursor } from "./MockWeb";
+import { AvatarAgente, Cabecera, Circulos, Cursor } from "./MockWeb";
 
 // Post 2 — página de resultados de una búsqueda.
 // Estructura copiada de la app real de Orbit (orbitpeople.ai/searches/…, vista el 18-sept):
@@ -43,6 +43,16 @@ const DETALLES: [string, string][] = [
   ["LinkedIn", "linkedin.com/in/laura-m-••••••"],
 ];
 
+// Lo que añade el enriquecimiento cuando se le pide por el chat
+const CONTACTO: [string, string][] = [
+  ["Email", "laura.m••••@••••••.com"],
+  ["Phone", "+34 6•• ••• •••"],
+];
+const EXTRA = CONTACTO.length * 30;
+
+const PIDE = "¿Me sacas el email y el teléfono de los que encajan?";
+const RESPONDE = "Hecho. Ya tienes el email y el teléfono en la ficha de cada uno.";
+
 const CRITERIOS: [string, string][] = [
   ["Dirección comercial en software, España, 5+ años", "Directora comercial desde 2017 en una empresa de software de Madrid."],
   ["Ha vendido a departamentos de RRHH", "Su empresa vende software a equipos de RRHH; ella lleva esas cuentas."],
@@ -57,19 +67,22 @@ export const T2 = {
   abre: 4,
   criterios: [4.7, 5.2, 5.7, 6.2, 6.7],
   linkedin: [8.2, 10.4],
-  cierra: 11,
-  clickMonitor: 12.8,
-  clickPresupuesto: 14,
-  escribe5: 14.3,
-  clickPer: 15.2,
-  eligeDia: 15.6,
-  clickActivar: 17.1,
-  nuevos: [19, 19.7, 20.4],
-  clickSetup: 22.9,
-  clickHeyReach: 24.2,
-  clickContinue: 25.4,
-  conectado: 25.7,
-  clickDone: 27.1,
+  // chat: pedirle email y teléfono (enriquecimiento)
+  chat: { abre: 11.2, escribe: [11.9, 13.6] as [number, number], envia: 13.9, puntos: [14.2, 15.1] as [number, number], responde: 15.1, cierra: 16.7 },
+  enriquece: 17.1,
+  cierra: 19.4,
+  clickMonitor: 21.2,
+  clickPresupuesto: 22.4,
+  escribe5: 22.7,
+  clickPer: 23.6,
+  eligeDia: 24.0,
+  clickActivar: 25.5,
+  nuevos: [27.4, 28.1, 28.8],
+  clickSetup: 31.3,
+  clickHeyReach: 32.6,
+  clickContinue: 33.8,
+  conectado: 34.1,
+  clickDone: 35.5,
 };
 
 const MODAL = { left: 440, top: 260, width: 560, height: 520 };
@@ -81,28 +94,34 @@ const RUTA: [number, number, number][] = [
   [7.6, 560, 422],
   [8.2, 560, 617],
   [10.4, 560, 617],
-  [10.8, 560, 422],
-  [11.4, 560, 422],
-  [12.6, 745, 110],
-  [13.4, 745, 110],
-  [13.9, 908, 410],
-  [14.9, 908, 410],
-  [15.1, 928, 460],
-  [16.6, 928, 460],
-  [17, 908, 740],
-  [17.8, 908, 740],
-  [19, 1150, 950],
-  [22.2, 1150, 950],
-  [22.8, 1110, 334],
-  [23.6, 1110, 334],
-  [24.1, 700, 428],
-  [24.8, 700, 428],
-  [25.3, 903, 740],
-  [27.4, 903, 740],
-  [28.4, 1150, 980],
+  [11.0, 915, 101],
+  [11.3, 915, 101],
+  [11.9, 1120, 958],
+  [16.8, 1120, 958],
+  [17.4, 560, 648],
+  [19.0, 560, 648],
+  [19.2, 560, 422],
+  [19.8, 560, 422],
+  [21.0, 745, 110],
+  [21.8, 745, 110],
+  [22.3, 908, 410],
+  [23.3, 908, 410],
+  [23.5, 928, 460],
+  [25.0, 928, 460],
+  [25.4, 908, 740],
+  [26.2, 908, 740],
+  [27.4, 1150, 950],
+  [30.6, 1150, 950],
+  [31.2, 1110, 334],
+  [32.0, 1110, 334],
+  [32.5, 700, 428],
+  [33.2, 700, 428],
+  [33.7, 903, 740],
+  [35.8, 903, 740],
+  [36.8, 1150, 980],
 ];
 
-const CLICKS = [T2.abre, T2.cierra, T2.clickMonitor, T2.clickPresupuesto, T2.clickPer, T2.clickActivar, T2.clickSetup, T2.clickHeyReach, T2.clickContinue, T2.clickDone];
+const CLICKS = [T2.abre, T2.chat.abre, T2.chat.envia, T2.cierra, T2.clickMonitor, T2.clickPresupuesto, T2.clickPer, T2.clickActivar, T2.clickSetup, T2.clickHeyReach, T2.clickContinue, T2.clickDone];
 
 const entre = (f: number, a: number, b: number, fps: number) =>
   interpolate(f, [a * fps, b * fps], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
@@ -147,7 +166,7 @@ const Chip: React.FC<{ texto: string; lleno?: boolean; color?: string }> = ({ te
 const ALTO_CERRADA = 86;
 const ALTO_ABIERTA = 530;
 
-const Tarjeta: React.FC<{ p: Perfil; top: number; o: number; abierta: number; nuevo: boolean; frame: number; fps: number; brilloLinkedin: number }> = ({
+const Tarjeta: React.FC<{ p: Perfil; top: number; o: number; abierta: number; nuevo: boolean; frame: number; fps: number; brilloLinkedin: number; enr: number }> = ({
   p,
   top,
   o,
@@ -156,6 +175,7 @@ const Tarjeta: React.FC<{ p: Perfil; top: number; o: number; abierta: number; nu
   frame,
   fps,
   brilloLinkedin,
+  enr,
 }) => (
   <div
     style={{
@@ -163,7 +183,7 @@ const Tarjeta: React.FC<{ p: Perfil; top: number; o: number; abierta: number; nu
       left: X,
       top,
       width: ANCHO_COL,
-      height: ALTO_CERRADA + (ALTO_ABIERTA - ALTO_CERRADA) * abierta,
+      height: ALTO_CERRADA + (ALTO_ABIERTA + EXTRA * enr - ALTO_CERRADA) * abierta,
       overflow: "hidden",
       borderRadius: 14,
       border: `1px solid ${abierta > 0 ? AZUL : nuevo ? "#A6D4FA" : GRIS_BORDE}`,
@@ -218,11 +238,24 @@ const Tarjeta: React.FC<{ p: Perfil; top: number; o: number; abierta: number; nu
             </div>
           );
         })}
-        <div style={{ position: "absolute", left: 18, top: 252, width: ANCHO_COL - 36, height: 1, background: GRIS_BORDE }} />
+        {enr > 0 &&
+          CONTACTO.map(([k, v], i) => {
+            const a = Math.min(1, Math.max(0, enr * 2 - i * 0.6));
+            return (
+              <div key={k} style={{ position: "absolute", left: 18, top: 124 + (DETALLES.length + i) * 30, display: "flex", fontSize: 15, opacity: a, transform: `translateX(${(1 - a) * -8}px)` }}>
+                <div style={{ width: 110, color: GRIS_TEXTO, fontSize: 13, lineHeight: "22px" }}>{k}</div>
+                <div style={{ color: OSCURO, lineHeight: "22px", background: `rgba(18,183,106,${0.14 * a})`, borderRadius: 6, padding: "0 6px", marginLeft: -6, display: "flex", alignItems: "center", gap: 6 }}>
+                  {v}
+                  <Tick color={VERDE_OSCURO} size={13} />
+                </div>
+              </div>
+            );
+          })}
+        <div style={{ position: "absolute", left: 18, top: 252 + EXTRA * enr, width: ANCHO_COL - 36, height: 1, background: GRIS_BORDE }} />
         {CRITERIOS.map(([c, porque], i) => {
           const a = entre(frame, T2.criterios[i], T2.criterios[i] + 0.3, fps);
           return (
-            <div key={c} style={{ position: "absolute", left: 18, top: 268 + i * 50, width: ANCHO_COL - 40, display: "flex", gap: 10, opacity: a, transform: `translateY(${(1 - a) * 6}px)` }}>
+            <div key={c} style={{ position: "absolute", left: 18, top: 268 + EXTRA * enr + i * 50, width: ANCHO_COL - 40, display: "flex", gap: 10, opacity: a, transform: `translateY(${(1 - a) * 6}px)` }}>
               <div style={{ marginTop: 3 }}>
                 <Tick color={VERDE} size={16} />
               </div>
@@ -346,6 +379,83 @@ const VentanaDestino: React.FC<{ o: number; elegido: boolean; pulsado: boolean; 
   </AbsoluteFill>
 );
 
+
+// Panel de chat con el agente, encima de los resultados (mismo estilo que el chat del post 1).
+// INVENTADO: la web de Orbit no tiene chat en esta página; el chat real es el de Slack.
+const CHAT_X = 700;
+const CHAT_W = 500;
+const CHAT_TOP = 146;
+const CHAT_BOTTOM = 1010;
+
+const PanelChat: React.FC<{ o: number; frame: number; fps: number }> = ({ o, frame, fps }) => {
+  const c = T2.chat;
+  const s = frame / fps;
+  const escrito = PIDE.slice(0, Math.floor(entre(frame, c.escribe[0], c.escribe[1], fps) * PIDE.length));
+  const enviado = s >= c.envia;
+  const escribiendo = s >= c.escribe[0] && !enviado;
+  const parpadeo = Math.floor(frame / 15) % 2 === 0;
+  const ap = (t: number) => entre(frame, t, t + 0.3, fps);
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: CHAT_X,
+        top: CHAT_TOP,
+        width: CHAT_W,
+        height: CHAT_BOTTOM - CHAT_TOP,
+        background: "#fff",
+        border: `1px solid ${GRIS_BORDE}`,
+        borderRadius: 16,
+        boxShadow: "-12px 0 40px rgba(16,24,40,0.12)",
+        opacity: o,
+        transform: `translateX(${(1 - o) * 60}px)`,
+      }}
+    >
+      <div style={{ position: "absolute", left: 22, top: 20, display: "flex", alignItems: "center", gap: 12 }}>
+        <AvatarAgente />
+        <div>
+          <div style={{ fontSize: 18, fontWeight: 700, color: OSCURO }}>Agent</div>
+          <div style={{ fontSize: 13, color: GRIS_TEXTO }}>Responsable de ventas · software</div>
+        </div>
+      </div>
+      <div style={{ position: "absolute", left: 0, top: 80, width: CHAT_W, height: 1, background: GRIS_BORDE }} />
+
+      {enviado && (
+        <div style={{ position: "absolute", right: 22, top: 110, maxWidth: 380, opacity: ap(c.envia), transform: `translateY(${(1 - ap(c.envia)) * 10}px)` }}>
+          <div style={{ padding: "12px 16px", borderRadius: "12px 12px 4px 12px", background: AZUL, color: "#fff", fontSize: 19, lineHeight: "28px" }}>{PIDE}</div>
+        </div>
+      )}
+      {s >= c.puntos[0] && s < c.puntos[1] && (
+        <div style={{ position: "absolute", left: 22, top: 230, display: "flex", gap: 12 }}>
+          <AvatarAgente />
+          <div style={{ marginTop: 4, padding: "14px 18px", borderRadius: 12, background: AZUL_CLARO, display: "flex", gap: 6 }}>
+            {[0, 1, 2].map((i) => (
+              <div key={i} style={{ width: 8, height: 8, borderRadius: 4, background: AZUL, opacity: 0.3 + 0.7 * Math.abs(Math.sin(frame / 6 - i * 0.6)) }} />
+            ))}
+          </div>
+        </div>
+      )}
+      {s >= c.responde && (
+        <div style={{ position: "absolute", left: 22, top: 230, width: 430, display: "flex", gap: 12, opacity: ap(c.responde), transform: `translateY(${(1 - ap(c.responde)) * 10}px)` }}>
+          <AvatarAgente />
+          <div style={{ padding: "12px 16px", borderRadius: "4px 12px 12px 12px", background: AZUL_CLARO, fontSize: 19, lineHeight: "28px", color: "#000" }}>{RESPONDE}</div>
+        </div>
+      )}
+
+      <div style={{ position: "absolute", left: 18, top: CHAT_BOTTOM - CHAT_TOP - 96, width: CHAT_W - 36, height: 76, borderRadius: 14, padding: 2, background: DEGRADADO }}>
+        <div style={{ width: "100%", height: "100%", borderRadius: 12, background: "#fff", position: "relative" }}>
+          <div style={{ position: "absolute", left: 14, top: 12, width: 330, height: 48, display: "flex", alignItems: "center", fontSize: 16, color: escribiendo ? "#000" : "#ADB5BD", overflow: "hidden", whiteSpace: "nowrap" }}>
+            {escribiendo ? `${escrito.length > 32 ? "…" + escrito.slice(-32) : escrito}${parpadeo ? "|" : " "}` : "Escribe un mensaje…"}
+          </div>
+          <div style={{ position: "absolute", right: 12, top: 12, width: 84, height: 48, borderRadius: 8, background: DEGRADADO, color: "#fff", fontSize: 16, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", filter: s >= c.envia && s < c.envia + 0.18 ? "brightness(0.9)" : "none" }}>
+            Send
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 export const MockResultados: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -358,6 +468,8 @@ export const MockResultados: React.FC = () => {
   const pulsadoEn = (t: number) => s >= t && s < t + 0.18;
 
   const abierta = Math.min(entre(frame, T2.abre, T2.abre + 0.4, fps), 1 - entre(frame, T2.cierra, T2.cierra + 0.4, fps));
+  const oChat = Math.min(entre(frame, T2.chat.abre, T2.chat.abre + 0.35, fps), 1 - entre(frame, T2.chat.cierra, T2.chat.cierra + 0.35, fps));
+  const enr = entre(frame, T2.enriquece, T2.enriquece + 0.8, fps);
   const brilloLinkedin = Math.min(entre(frame, T2.linkedin[0], T2.linkedin[0] + 0.3, fps), 1 - entre(frame, T2.linkedin[1], T2.linkedin[1] + 0.3, fps));
 
   const oMonitor = Math.min(entre(frame, T2.clickMonitor, T2.clickMonitor + 0.3, fps), 1 - entre(frame, T2.clickActivar + 0.2, T2.clickActivar + 0.5, fps));
@@ -380,7 +492,7 @@ export const MockResultados: React.FC = () => {
   let y = 392;
   const posiciones = lista.map(({ p }) => {
     const top = y;
-    y += (p === PERFILES[0] ? ALTO_CERRADA + (ALTO_ABIERTA - ALTO_CERRADA) * abierta : ALTO_CERRADA) + 12;
+    y += (p === PERFILES[0] ? ALTO_CERRADA + (ALTO_ABIERTA + EXTRA * enr - ALTO_CERRADA) * abierta : ALTO_CERRADA) + 12;
     return top;
   });
 
@@ -402,6 +514,7 @@ export const MockResultados: React.FC = () => {
           frame={frame}
           fps={fps}
           brilloLinkedin={brilloLinkedin}
+          enr={p === PERFILES[0] ? enr : 0}
         />
       ))}
 
@@ -455,6 +568,9 @@ export const MockResultados: React.FC = () => {
           <span style={{ color: GRIS_TEXTO }}>{monitorOn ? "$5/day" : "Start"}</span>
         </div>
       </div>
+      <div style={{ position: "absolute", left: X + 610, top: 84, height: 34, padding: "0 14px", borderRadius: 8, background: pulsadoEn(T2.chat.abre) ? AZUL_CLARO : "#fff", border: `1px solid ${oChat > 0 ? AZUL : GRIS_BORDE}`, fontSize: 14, fontWeight: 600, color: AZUL, display: "flex", alignItems: "center" }}>
+        Chat
+      </div>
       <div style={{ position: "absolute", left: X + ANCHO_COL - 196, top: 84, height: 34, padding: "0 12px", borderRadius: 8, border: `1px solid ${GRIS_BORDE}`, fontSize: 14, fontWeight: 600, color: OSCURO, display: "flex", alignItems: "center" }}>
         Export CSV
       </div>
@@ -462,10 +578,11 @@ export const MockResultados: React.FC = () => {
         {monitorOn ? "SEARCHING" : "READY"}
       </div>
 
+      {oChat > 0 && <PanelChat o={oChat} frame={frame} fps={fps} />}
       {oMonitor > 0 && <VentanaMonitor o={oMonitor} presupuesto={presupuesto} per={per} pulsado={pulsadoEn(T2.clickActivar)} foco={foco} />}
       {oDestino > 0 && <VentanaDestino o={oDestino} elegido={s >= T2.clickHeyReach} pulsado={pulsadoEn(T2.clickContinue) || pulsadoEn(T2.clickDone)} conectado={conectado} />}
 
-      {s >= 2.6 && s < 28.6 && !(s >= 19.2 && s < 22.3) && <Cursor x={cx} y={cy} click={click} />}
+      {s >= 2.6 && s < 37 && !(s >= 27.6 && s < 30.7) && <Cursor x={cx} y={cy} click={click} />}
     </AbsoluteFill>
   );
 };

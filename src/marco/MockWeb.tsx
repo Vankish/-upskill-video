@@ -254,7 +254,7 @@ const Portada: React.FC = () => {
 };
 
 // ── pantalla 2: conversación con el agente ────────────────────────────────────
-const AvatarAgente: React.FC = () => (
+export const AvatarAgente: React.FC = () => (
   <div style={{ width: 40, height: 40, borderRadius: 20, background: AZUL_CLARO, flexShrink: 0, overflow: "hidden", position: "relative" }}>
     <svg style={{ position: "absolute", left: 9, top: 9 }} width="22" height="22" viewBox="0 0 24 24" fill="none">
       <defs>
