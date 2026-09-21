@@ -95,7 +95,7 @@ export const post02: MarcoProps = {
   cierre: {
     segundos: 3.6,
     frase: "¿Lo vemos con una vacante tuya?",
-    llamada: "20 minutos en directo",
+    llamada: "15 minutos en directo",
     web: "connectupskill.com",
   },
 };
