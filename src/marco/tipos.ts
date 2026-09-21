@@ -59,4 +59,12 @@ export type MarcoProps = {
   volumenEfectos: number; // multiplica el volumen de todos los efectos
   duracionSinVideo: number;
   maqueta?: "pedir-busqueda" | "resultados"; // qué réplica se ve cuando no hay grabación
+  cierre?: Cierre; // pantalla final de marca, se suma a la duración
+};
+
+export type Cierre = {
+  segundos: number;
+  frase: string; // la pregunta grande
+  llamada: string; // lo que va en la píldora
+  web: string;
 };

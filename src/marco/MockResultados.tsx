@@ -78,11 +78,11 @@ export const T2 = {
   eligeDia: 24.0,
   clickActivar: 25.5,
   nuevos: [27.4, 28.1, 28.8],
-  clickSetup: 31.3,
-  clickHeyReach: 32.6,
-  clickContinue: 33.8,
-  conectado: 34.1,
-  clickDone: 35.5,
+  clickSetup: 51.3,
+  clickHeyReach: 52.6,
+  clickContinue: 53.8,
+  conectado: 54.1,
+  clickDone: 55.5,
 };
 
 const MODAL = { left: 440, top: 260, width: 560, height: 520 };
@@ -112,13 +112,14 @@ const RUTA: [number, number, number][] = [
   [26.2, 908, 740],
   [27.4, 1150, 950],
   [30.6, 1150, 950],
-  [31.2, 1110, 334],
-  [32.0, 1110, 334],
-  [32.5, 700, 428],
-  [33.2, 700, 428],
-  [33.7, 903, 740],
-  [35.8, 903, 740],
-  [36.8, 1150, 980],
+  // (post 3) ventana de destino, fuera de este vídeo
+  [51.2, 1110, 334],
+  [52.0, 1110, 334],
+  [52.5, 700, 428],
+  [53.2, 700, 428],
+  [53.7, 903, 740],
+  [55.8, 903, 740],
+  [56.8, 1150, 980],
 ];
 
 const CLICKS = [T2.abre, T2.chat.abre, T2.chat.envia, T2.cierra, T2.clickMonitor, T2.clickPresupuesto, T2.clickPer, T2.clickActivar, T2.clickSetup, T2.clickHeyReach, T2.clickContinue, T2.clickDone];
@@ -582,7 +583,7 @@ export const MockResultados: React.FC = () => {
       {oMonitor > 0 && <VentanaMonitor o={oMonitor} presupuesto={presupuesto} per={per} pulsado={pulsadoEn(T2.clickActivar)} foco={foco} />}
       {oDestino > 0 && <VentanaDestino o={oDestino} elegido={s >= T2.clickHeyReach} pulsado={pulsadoEn(T2.clickContinue) || pulsadoEn(T2.clickDone)} conectado={conectado} />}
 
-      {s >= 2.6 && s < 37 && !(s >= 27.6 && s < 30.7) && <Cursor x={cx} y={cy} click={click} />}
+      {s >= 2.6 && s < 57 && !(s >= 27.6 && s < 50.7) && <Cursor x={cx} y={cy} click={click} />}
     </AbsoluteFill>
   );
 };

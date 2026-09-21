@@ -4,6 +4,7 @@ import {
   Easing,
   OffthreadVideo,
   Sequence,
+  Img,
   interpolate,
   spring,
   staticFile,
@@ -13,7 +14,7 @@ import {
 import { Audio } from "@remotion/media";
 import { MOCK_ALTO, MOCK_ANCHO, MockWeb } from "./MockWeb";
 import { MockResultados } from "./MockResultados";
-import type { MarcoProps } from "./tipos";
+import type { Cierre, MarcoProps } from "./tipos";
 import { CH, CW, FPS, VENTANA } from "./layout";
 import { AZUL, AZUL_CLARO, BORDE, DEGRADADO, FUENTE, OSCURO } from "./estilo";
 
@@ -27,8 +28,32 @@ const duracionContenido = (p: MarcoProps) =>
     : p.duracionSinVideo;
 
 export const calcularDuracion: CalculateMetadataFunction<MarcoProps> = ({ props }) => ({
-  durationInFrames: Math.ceil(duracionContenido(props) * FPS),
+  durationInFrames: Math.ceil((duracionContenido(props) + (props.cierre?.segundos ?? 0)) * FPS),
 });
+
+// Pantalla final: logo de Upskill + invitación + web, sobre el mismo fondo
+const PantallaCierre: React.FC<{ c: Cierre; desde: number }> = ({ c, desde }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const f = frame - desde * fps;
+  if (f < 0) return null;
+  const paso = (retraso: number) => spring({ frame: f - retraso * fps, fps, config: { damping: 200 }, durationInFrames: 18 });
+  const logo = paso(0.15);
+  const frase = paso(0.5);
+  const llamada = paso(0.85);
+  const web = paso(1.1);
+  const sube = (a: number) => ({ opacity: a, transform: `translateY(${(1 - a) * 24}px)` });
+  return (
+    <AbsoluteFill style={{ fontFamily: FUENTE, alignItems: "center", justifyContent: "center", flexDirection: "column", textAlign: "center", padding: "0 110px" }}>
+      <Img src={staticFile("Logo upskill.png")} style={{ width: 360, opacity: logo, transform: `scale(${0.9 + 0.1 * logo})` }} />
+      <div style={{ marginTop: 90, fontSize: 60, fontWeight: 700, lineHeight: 1.15, color: OSCURO, ...sube(frase) }}>{c.frase}</div>
+      <div style={{ marginTop: 50, padding: "22px 44px", borderRadius: 999, background: DEGRADADO, color: "#fff", fontSize: 36, fontWeight: 600, boxShadow: "0 20px 50px rgba(87,63,255,0.25)", ...sube(llamada) }}>
+        {c.llamada}
+      </div>
+      <div style={{ marginTop: 44, fontSize: 30, fontWeight: 500, color: AZUL, ...sube(web) }}>{c.web}</div>
+    </AbsoluteFill>
+  );
+};
 
 const ventanaTemporal = (frame: number, desde: number, hasta: number, fps: number) =>
   interpolate(
@@ -297,12 +322,22 @@ const Sonido: React.FC<Pick<MarcoProps, "musica" | "volumenMusica" | "efectos" |
 };
 
 export const MarcoGrabacion: React.FC<MarcoProps> = (p) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const fin = duracionContenido(p);
+  // al llegar al cierre, cabecera y ventana se van hacia arriba y se desvanecen
+  const sale = p.cierre ? interpolate(frame, [fin * fps, fin * fps + 12], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.in(Easing.cubic) }) : 0;
   return (
     <AbsoluteFill>
       <Sonido musica={p.musica} volumenMusica={p.volumenMusica} efectos={p.efectos} volumenEfectos={p.volumenEfectos} />
       <Fondo />
-      <Cabecera etiqueta={p.etiqueta} titulo={p.titulo} rotulos={p.rotulos} />
-      <Pantalla {...p} />
+      {sale < 1 && (
+        <AbsoluteFill style={{ opacity: 1 - sale, transform: `translateY(${-60 * sale}px) scale(${1 - 0.04 * sale})` }}>
+          <Cabecera etiqueta={p.etiqueta} titulo={p.titulo} rotulos={p.rotulos} />
+          <Pantalla {...p} />
+        </AbsoluteFill>
+      )}
+      {p.cierre && <PantallaCierre c={p.cierre} desde={fin} />}
     </AbsoluteFill>
   );
 };

@@ -87,6 +87,15 @@ export const post02: MarcoProps = {
     { t: 25.9, archivo: "sfx/sfx-success.wav", volumen: 0.45 },
     barrido(26.7),
     ...[27.4, 28.1, 28.8].map((t) => ({ t, archivo: "sfx/sfx-ping.wav", volumen: 0.4 })),
+    // cierre
+    barrido(31.4, 0.4),
+    { t: 31.9, archivo: "sfx/sfx-success.wav", volumen: 0.4 },
   ],
   duracionSinVideo: 31.4,
+  cierre: {
+    segundos: 3.6,
+    frase: "¿Lo vemos con una vacante tuya?",
+    llamada: "20 minutos en directo",
+    web: "connectupskill.com",
+  },
 };
