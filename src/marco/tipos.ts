@@ -66,5 +66,5 @@ export type Cierre = {
   segundos: number;
   frase: string; // la pregunta grande
   llamada: string; // lo que va en la píldora
-  web: string;
+  web?: string; // opcional: sin web, la pantalla acaba en la píldora
 };

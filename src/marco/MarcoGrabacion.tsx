@@ -50,7 +50,7 @@ const PantallaCierre: React.FC<{ c: Cierre; desde: number }> = ({ c, desde }) =>
       <div style={{ marginTop: 50, padding: "22px 44px", borderRadius: 999, background: DEGRADADO, color: "#fff", fontSize: 36, fontWeight: 600, boxShadow: "0 20px 50px rgba(87,63,255,0.25)", ...sube(llamada) }}>
         {c.llamada}
       </div>
-      <div style={{ marginTop: 44, fontSize: 30, fontWeight: 500, color: AZUL, ...sube(web) }}>{c.web}</div>
+      {c.web && <div style={{ marginTop: 44, fontSize: 30, fontWeight: 500, color: AZUL, ...sube(web) }}>{c.web}</div>}
     </AbsoluteFill>
   );
 };

@@ -17,6 +17,7 @@ const VERDE_OSCURO = "#039855";
 const VERDE_CLARO = "#ECFDF3";
 
 const X = 260; // columna principal
+const PRECIO = 0.04; // $ por perfil (4-5 centavos; se enseña el de abajo)
 const ANCHO_COL = 920;
 
 type Perfil = { nombre: string; puesto: string; empresa: string; ciudad: string; criterios: number };
@@ -94,16 +95,16 @@ const RUTA: [number, number, number][] = [
   [7.6, 560, 422],
   [8.2, 560, 617],
   [10.4, 560, 617],
-  [11.0, 915, 101],
-  [11.3, 915, 101],
+  [11.0, 1052, 101],
+  [11.3, 1052, 101],
   [11.9, 1120, 958],
   [16.8, 1120, 958],
   [17.4, 560, 648],
   [19.0, 560, 648],
   [19.2, 560, 422],
   [19.8, 560, 422],
-  [21.0, 745, 110],
-  [21.8, 745, 110],
+  [21.0, 900, 110],
+  [21.8, 900, 110],
   [22.3, 908, 410],
   [23.3, 908, 410],
   [23.5, 928, 460],
@@ -489,6 +490,9 @@ export const MockResultados: React.FC = () => {
   ];
   const resultados = 20 + nuevos;
   const encajan = 18 + nuevos;
+  const gastado = resultados * PRECIO;
+  const ultimoNuevo = T2.nuevos.filter((t) => s >= t).pop();
+  const destelloCoste = ultimoNuevo === undefined ? 0 : 1 - entre(frame, ultimoNuevo, ultimoNuevo + 0.6, fps);
 
   let y = 392;
   const posiciones = lista.map(({ p }) => {
@@ -542,17 +546,21 @@ export const MockResultados: React.FC = () => {
       <Dato left={X} etiqueta="STRATEGIES">
         <span style={{ fontSize: 26, fontWeight: 700, color: OSCURO }}>7</span>
       </Dato>
-      <Dato left={X + 130} etiqueta="RESULTS">
+      <Dato left={X + 110} etiqueta="RESULTS">
         <span style={{ fontSize: 26, fontWeight: 700, color: OSCURO }}>{resultados}</span>
       </Dato>
-      <Dato left={X + 240} etiqueta="MATCHING">
+      <Dato left={X + 210} etiqueta="MATCHING">
         <span style={{ fontSize: 26, fontWeight: 700, color: OSCURO }}>{encajan}</span>
         <span style={{ fontSize: 13, color: GRIS_TEXTO }}>of 50 goal</span>
+      </Dato>
+      <Dato left={X + 375} etiqueta="SPENT">
+        <span style={{ fontSize: 26, fontWeight: 700, color: OSCURO, background: `rgba(18,183,106,${0.16 * destelloCoste})`, borderRadius: 6, padding: "0 4px", margin: "0 -4px" }}>${gastado.toFixed(2)}</span>
+        <span style={{ fontSize: 13, color: GRIS_TEXTO }}>$0.04 / profile</span>
       </Dato>
       <div
         style={{
           position: "absolute",
-          left: X + 420,
+          left: X + 575,
           top: 68,
           width: 170,
           height: 66,
@@ -569,11 +577,8 @@ export const MockResultados: React.FC = () => {
           <span style={{ color: GRIS_TEXTO }}>{monitorOn ? "$5/day" : "Start"}</span>
         </div>
       </div>
-      <div style={{ position: "absolute", left: X + 610, top: 84, height: 34, padding: "0 14px", borderRadius: 8, background: pulsadoEn(T2.chat.abre) ? AZUL_CLARO : "#fff", border: `1px solid ${oChat > 0 ? AZUL : GRIS_BORDE}`, fontSize: 14, fontWeight: 600, color: AZUL, display: "flex", alignItems: "center" }}>
+      <div style={{ position: "absolute", left: X + 760, top: 84, height: 34, padding: "0 14px", borderRadius: 8, background: pulsadoEn(T2.chat.abre) ? AZUL_CLARO : "#fff", border: `1px solid ${oChat > 0 ? AZUL : GRIS_BORDE}`, fontSize: 14, fontWeight: 600, color: AZUL, display: "flex", alignItems: "center" }}>
         Chat
-      </div>
-      <div style={{ position: "absolute", left: X + ANCHO_COL - 196, top: 84, height: 34, padding: "0 12px", borderRadius: 8, border: `1px solid ${GRIS_BORDE}`, fontSize: 14, fontWeight: 600, color: OSCURO, display: "flex", alignItems: "center" }}>
-        Export CSV
       </div>
       <div style={{ position: "absolute", left: X + ANCHO_COL - 84, top: 88, height: 26, padding: "0 10px", borderRadius: 999, background: monitorOn ? AZUL_CLARO : VERDE_CLARO, color: monitorOn ? AZUL : VERDE_OSCURO, fontSize: 12, fontWeight: 700, display: "flex", alignItems: "center" }}>
         {monitorOn ? "SEARCHING" : "READY"}
