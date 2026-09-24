@@ -26,15 +26,15 @@ const PERFILES: Perfil[] = [
   { nombre: "Laura M.", puesto: "Directora comercial", empresa: "Software de RRHH", ciudad: "Madrid", criterios: 5 },
   { nombre: "Marc P.", puesto: "Head of Sales", empresa: "SaaS B2B", ciudad: "Barcelona", criterios: 5 },
   { nombre: "Sergio R.", puesto: "Director de ventas", empresa: "Startup HR tech", ciudad: "Valencia", criterios: 5 },
-  { nombre: "Ana G.", puesto: "Sales Manager", empresa: "Software de nóminas", ciudad: "Madrid", criterios: 4 },
-  { nombre: "Pablo V.", puesto: "Country Manager", empresa: "Plataforma de talento", ciudad: "Bilbao", criterios: 4 },
-  { nombre: "Nerea C.", puesto: "Directora de ventas", empresa: "SaaS de formación", ciudad: "Sevilla", criterios: 4 },
+  { nombre: "Ana G.", puesto: "Sales Manager", empresa: "Software de nóminas", ciudad: "Madrid", criterios: 5 },
+  { nombre: "Pablo V.", puesto: "Country Manager", empresa: "Plataforma de talento", ciudad: "Bilbao", criterios: 5 },
+  { nombre: "Nerea C.", puesto: "Directora de ventas", empresa: "SaaS de formación", ciudad: "Sevilla", criterios: 5 },
 ];
 
 const NUEVOS: Perfil[] = [
   { nombre: "Jordi T.", puesto: "Director comercial", empresa: "Software de talento", ciudad: "Barcelona", criterios: 5 },
   { nombre: "Elena S.", puesto: "Head of Sales Iberia", empresa: "HR SaaS", ciudad: "Madrid", criterios: 5 },
-  { nombre: "Iván R.", puesto: "Sales Director", empresa: "Software de selección", ciudad: "Zaragoza", criterios: 4 },
+  { nombre: "Iván R.", puesto: "Sales Director", empresa: "Software de selección", ciudad: "Zaragoza", criterios: 5 },
 ];
 
 const DETALLES: [string, string][] = [
