@@ -10,11 +10,11 @@ import { AvatarAgente, Cabecera, Circulos, Cursor } from "./MockWeb";
 // day/week) y ventana "Where do these people go?" (HeyReach · Connected / Ashby).
 // Pasada a la estética clara de connectupskill.com. Nombres, empresas y enlaces INVENTADOS.
 
-const GRIS_BORDE = "#E4E7EC";
-const GRIS_TEXTO = "#667085";
-const VERDE = "#12B76A";
-const VERDE_OSCURO = "#039855";
-const VERDE_CLARO = "#ECFDF3";
+export const GRIS_BORDE = "#E4E7EC";
+export const GRIS_TEXTO = "#667085";
+export const VERDE = "#12B76A";
+export const VERDE_OSCURO = "#039855";
+export const VERDE_CLARO = "#ECFDF3";
 
 const X = 260; // columna principal
 const PRECIO = 0.04; // $ por perfil (4-5 centavos; se enseña el de abajo)
@@ -22,7 +22,7 @@ const ANCHO_COL = 920;
 
 type Perfil = { nombre: string; puesto: string; empresa: string; ciudad: string; criterios: number };
 
-const PERFILES: Perfil[] = [
+export const PERFILES: Perfil[] = [
   { nombre: "Laura M.", puesto: "Directora comercial", empresa: "Software de RRHH", ciudad: "Madrid", criterios: 5 },
   { nombre: "Marc P.", puesto: "Head of Sales", empresa: "SaaS B2B", ciudad: "Barcelona", criterios: 5 },
   { nombre: "Sergio R.", puesto: "Director de ventas", empresa: "Startup HR tech", ciudad: "Valencia", criterios: 5 },
@@ -125,10 +125,10 @@ const RUTA: [number, number, number][] = [
 
 const CLICKS = [T2.abre, T2.chat.abre, T2.chat.envia, T2.cierra, T2.clickMonitor, T2.clickPresupuesto, T2.clickPer, T2.clickActivar, T2.clickSetup, T2.clickHeyReach, T2.clickContinue, T2.clickDone];
 
-const entre = (f: number, a: number, b: number, fps: number) =>
+export const entre = (f: number, a: number, b: number, fps: number) =>
   interpolate(f, [a * fps, b * fps], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 
-const Tick: React.FC<{ color: string; size?: number; grosor?: number }> = ({ color, size = 14, grosor = 3 }) => (
+export const Tick: React.FC<{ color: string; size?: number; grosor?: number }> = ({ color, size = 14, grosor = 3 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={grosor} strokeLinecap="round" strokeLinejoin="round">
     <path d="M5 12.5l4.5 4.5L19 7.5" />
   </svg>
@@ -146,7 +146,7 @@ const PulgarAbajo: React.FC = () => (
   </svg>
 );
 
-const Chip: React.FC<{ texto: string; lleno?: boolean; color?: string }> = ({ texto, lleno = false, color = VERDE_OSCURO }) => (
+export const Chip: React.FC<{ texto: string; lleno?: boolean; color?: string }> = ({ texto, lleno = false, color = VERDE_OSCURO }) => (
   <div
     style={{
       height: 26,
@@ -168,7 +168,7 @@ const Chip: React.FC<{ texto: string; lleno?: boolean; color?: string }> = ({ te
 const ALTO_CERRADA = 86;
 const ALTO_ABIERTA = 530;
 
-const Tarjeta: React.FC<{ p: Perfil; top: number; o: number; abierta: number; nuevo: boolean; frame: number; fps: number; brilloLinkedin: number; enr: number }> = ({
+export const Tarjeta: React.FC<{ p: Perfil; top: number; o: number; abierta: number; nuevo: boolean; frame: number; fps: number; brilloLinkedin: number; enr: number }> = ({
   p,
   top,
   o,
@@ -272,14 +272,14 @@ const Tarjeta: React.FC<{ p: Perfil; top: number; o: number; abierta: number; nu
   </div>
 );
 
-const Dato: React.FC<{ left: number; etiqueta: string; children: React.ReactNode }> = ({ left, etiqueta, children }) => (
+export const Dato: React.FC<{ left: number; etiqueta: string; children: React.ReactNode }> = ({ left, etiqueta, children }) => (
   <div style={{ position: "absolute", left, top: 76 }}>
     <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: 0.6, color: GRIS_TEXTO }}>{etiqueta}</div>
     <div style={{ marginTop: 4, display: "flex", alignItems: "baseline", gap: 6 }}>{children}</div>
   </div>
 );
 
-const Boton: React.FC<{ texto: string; primario?: boolean; pulsado?: boolean; style: React.CSSProperties }> = ({ texto, primario = false, pulsado = false, style }) => (
+export const Boton: React.FC<{ texto: string; primario?: boolean; pulsado?: boolean; style: React.CSSProperties }> = ({ texto, primario = false, pulsado = false, style }) => (
   <div
     style={{
       position: "absolute",
@@ -332,7 +332,7 @@ const VentanaMonitor: React.FC<{ o: number; presupuesto: string; per: string; pu
   </AbsoluteFill>
 );
 
-const VentanaDestino: React.FC<{ o: number; elegido: boolean; pulsado: boolean; conectado: number }> = ({ o, elegido, pulsado, conectado }) => (
+export const VentanaDestino: React.FC<{ o: number; elegido: boolean; pulsado: boolean; conectado: number }> = ({ o, elegido, pulsado, conectado }) => (
   <AbsoluteFill style={{ background: `rgba(16,24,40,${0.3 * o})` }}>
     <div style={{ position: "absolute", ...MODAL, borderRadius: 16, background: "#fff", opacity: o, transform: `scale(${0.96 + 0.04 * o})`, boxShadow: "0 20px 60px rgba(16,24,40,0.22)" }}>
       <div style={{ position: "absolute", left: 24, top: 22, fontSize: 21, fontWeight: 700, color: OSCURO }}>Where do these people go?</div>

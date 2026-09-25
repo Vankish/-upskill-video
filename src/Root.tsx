@@ -5,6 +5,7 @@ import { MarcoGrabacion, calcularDuracion } from "./marco/MarcoGrabacion";
 import { ALTO, ANCHO, FPS } from "./marco/layout";
 import { post01 } from "./marco/posts/post01";
 import { post02 } from "./marco/posts/post02";
+import { post03 } from "./marco/posts/post03";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -31,6 +32,16 @@ export const RemotionRoot: React.FC = () => {
         id="Post02-LleganPerfiles"
         component={MarcoGrabacion}
         defaultProps={post02}
+        calculateMetadata={calcularDuracion}
+        durationInFrames={1}
+        fps={FPS}
+        width={ANCHO}
+        height={ALTO}
+      />
+      <Composition
+        id="Post03-Campana"
+        component={MarcoGrabacion}
+        defaultProps={post03}
         calculateMetadata={calcularDuracion}
         durationInFrames={1}
         fps={FPS}

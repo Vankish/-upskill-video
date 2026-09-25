@@ -14,6 +14,7 @@ import {
 import { Audio } from "@remotion/media";
 import { MOCK_ALTO, MOCK_ANCHO, MockWeb } from "./MockWeb";
 import { MockResultados } from "./MockResultados";
+import { MockCampana } from "./MockCampana";
 import type { Cierre, MarcoProps } from "./tipos";
 import { CH, CW, FPS, VENTANA } from "./layout";
 import { AZUL, AZUL_CLARO, BORDE, DEGRADADO, FUENTE, OSCURO } from "./estilo";
@@ -245,7 +246,7 @@ const Pantalla: React.FC<MarcoProps> = (p) => {
             transform: `translate(${left}px, ${top}px) scale(${escala})`,
           }}
         >
-          {secuencias ?? (p.maqueta === "resultados" ? <MockResultados /> : <MockWeb />)}
+          {secuencias ?? (p.maqueta === "resultados" ? <MockResultados /> : p.maqueta === "campana" ? <MockCampana /> : <MockWeb />)}
 
           {p.difuminados.map((d, i) => {
             const opacidad =
