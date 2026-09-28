@@ -43,14 +43,16 @@ export const post03: MarcoProps = {
   ],
   rotulos: [
     { desde: 0, texto: "Tienes 50 perfiles. ¿Y ahora?" },
-    { desde: 2.5, texto: "Los mandas a una campaña" },
+    { desde: 2.5, texto: "Los conectas a la herramienta con la que ya contactas" },
     { desde: 7.4, texto: "El agente escribe el mensaje" },
     { desde: 10.8, texto: "Y los seguimientos" },
-    { desde: 13.1, texto: "Tú lo revisas y lo lanzas" },
+    { desde: 13.1, texto: "Tú lo revisas y decides si sale" },
     { desde: 16.6, texto: "Les escribe a los 50" },
     { desde: 19.2, texto: "Muchos no contestan" },
     { desde: 20.3, texto: "Algunos, sí" },
     { desde: 22.5, texto: "Y ahí entras tú" },
+    { desde: 25.2, texto: "¿Prefieres escribir tú? También vale" },
+    { desde: 27.6, texto: "El agente te ayuda en el paso que tú quieras" },
   ],
   resaltados: [],
   difuminados: [],
@@ -59,7 +61,7 @@ export const post03: MarcoProps = {
   volumenEfectos: 0.5,
   efectos: [
     ...[0.3, 0.6, 0.9, 1.2, 1.5, 1.8].map((t) => ({ t, archivo: "sfx/sfx-card.wav", volumen: 0.35 })),
-    // destino: HeyReach
+    // destino: la herramienta de contacto
     clic(2.8),
     barrido(2.9, 0.25),
     { t: 2.85, archivo: "sfx/sfx-panel.wav", volumen: 0.45 },
@@ -85,10 +87,12 @@ export const post03: MarcoProps = {
     barrido(22.7, 0.3),
     { t: 23.4, archivo: "sfx/sfx-msg-in.wav", volumen: 0.6 },
     // cierre
-    barrido(27.0, 0.4),
-    { t: 27.5, archivo: "sfx/sfx-success.wav", volumen: 0.4 },
+    { t: 25.2, archivo: "sfx/sfx-pulse.wav", volumen: 0.3 },
+    { t: 27.6, archivo: "sfx/sfx-pulse.wav", volumen: 0.3 },
+    barrido(30.0, 0.4),
+    { t: 30.5, archivo: "sfx/sfx-success.wav", volumen: 0.4 },
   ],
-  duracionSinVideo: 27.0,
+  duracionSinVideo: 30.0,
   cierre: {
     segundos: 3.6,
     frase: "¿Lo vemos con una vacante tuya?",

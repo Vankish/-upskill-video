@@ -125,7 +125,7 @@ const PantallaResultados: React.FC<{ frame: number; fps: number; conectado: numb
       Busco un responsable de ventas para una empresa de software en Barcelona. Tiene que haber vendido a departamentos de RRHH y hablar inglés con soltura…
     </div>
     <div style={{ position: "absolute", left: X, top: 300, width: ANCHO_COL, height: 66, borderRadius: 12, border: `1px dashed ${conectado > 0 ? VERDE : "#D0D5DD"}`, background: conectado > 0 ? VERDE_CLARO : "#fff" }}>
-      <div style={{ position: "absolute", left: 18, top: 12, fontSize: 16, fontWeight: 600, color: OSCURO }}>{conectado > 0 ? "People go to HeyReach" : "Set up where these people go"}</div>
+      <div style={{ position: "absolute", left: 18, top: 12, fontSize: 16, fontWeight: 600, color: OSCURO }}>{conectado > 0 ? "People go to your outreach tool" : "Set up where these people go"}</div>
       <div style={{ position: "absolute", left: 18, top: 36, fontSize: 13, color: GRIS_TEXTO }}>
         {conectado > 0 ? "Your agent is writing the campaign." : "Feed this list into your ATS or an outreach campaign."}
       </div>
@@ -159,7 +159,7 @@ const PantallaSecuencia: React.FC<{ frame: number; fps: number; s: number }> = (
       <div style={{ position: "absolute", left: X, top: 176, fontSize: 34, fontWeight: 700, color: OSCURO }}>Campaign · Responsable de ventas</div>
       <div style={{ position: "absolute", left: X, top: 230, display: "flex", alignItems: "center", gap: 12 }}>
         <div style={{ width: 26, height: 26, borderRadius: 6, background: "#0A66C2", color: "#fff", fontSize: 13, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center" }}>in</div>
-        <span style={{ fontSize: 16, fontWeight: 600, color: OSCURO }}>HeyReach</span>
+        <span style={{ fontSize: 16, fontWeight: 600, color: OSCURO }}>Your outreach tool</span>
         <Chip texto={activa ? "● Active" : "Draft"} lleno={activa} color={activa ? VERDE : "#98A2B3"} />
         <span style={{ fontSize: 15, color: GRIS_TEXTO }}>50 people</span>
         <span style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 15, color: GRIS_TEXTO, marginLeft: 12 }}>
@@ -169,7 +169,7 @@ const PantallaSecuencia: React.FC<{ frame: number; fps: number; s: number }> = (
           Written by your agent
         </span>
       </div>
-      <Boton texto={activa ? "✓ Launched" : "Launch in HeyReach"} primario pulsado={pulsado} style={{ ...LANZAR, height: 44 }} />
+      <Boton texto={activa ? "✓ Launched" : "Launch campaign"} primario pulsado={pulsado} style={{ ...LANZAR, height: 44 }} />
       {PASOS.map((p, i) => (
         <PasoCard key={i} p={p} i={i} top={296 + i * 160} frame={frame} fps={fps} foco={foco && i === 1} />
       ))}
@@ -290,7 +290,7 @@ export const MockCampana: React.FC = () => {
         </AbsoluteFill>
       )}
       <Cabecera />
-      {oDestino > 0 && <VentanaDestino o={oDestino} elegido={s >= T3.clickHeyReach} pulsado={pulsadoEn(T3.clickContinue) || pulsadoEn(T3.clickDone)} conectado={conectado} />}
+      {oDestino > 0 && <VentanaDestino o={oDestino} elegido={s >= T3.clickHeyReach} pulsado={pulsadoEn(T3.clickContinue) || pulsadoEn(T3.clickDone)} conectado={conectado} generico />}
       {cursorVisible && <Cursor x={cx} y={cy} click={click} />}
     </AbsoluteFill>
   );

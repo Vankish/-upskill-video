@@ -332,7 +332,8 @@ const VentanaMonitor: React.FC<{ o: number; presupuesto: string; per: string; pu
   </AbsoluteFill>
 );
 
-export const VentanaDestino: React.FC<{ o: number; elegido: boolean; pulsado: boolean; conectado: number }> = ({ o, elegido, pulsado, conectado }) => (
+// generico: sin nombres de herramientas (post 3 no nombra empresas).
+export const VentanaDestino: React.FC<{ o: number; elegido: boolean; pulsado: boolean; conectado: number; generico?: boolean }> = ({ o, elegido, pulsado, conectado, generico = false }) => (
   <AbsoluteFill style={{ background: `rgba(16,24,40,${0.3 * o})` }}>
     <div style={{ position: "absolute", ...MODAL, borderRadius: 16, background: "#fff", opacity: o, transform: `scale(${0.96 + 0.04 * o})`, boxShadow: "0 20px 60px rgba(16,24,40,0.22)" }}>
       <div style={{ position: "absolute", left: 24, top: 22, fontSize: 21, fontWeight: 700, color: OSCURO }}>Where do these people go?</div>
@@ -349,7 +350,7 @@ export const VentanaDestino: React.FC<{ o: number; elegido: boolean; pulsado: bo
         <div style={{ opacity: 1 - conectado }}>
           <div style={{ position: "absolute", left: 24, top: 140, width: 512, height: 58, borderRadius: 10, border: `${elegido ? 2 : 1}px solid ${elegido ? AZUL : GRIS_BORDE}`, background: elegido ? AZUL_CLARO : "#fff", display: "flex", alignItems: "center", padding: "0 16px", gap: 12 }}>
             <div style={{ width: 30, height: 30, borderRadius: 7, background: "#0A66C2", color: "#fff", fontSize: 15, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center" }}>in</div>
-            <span style={{ fontSize: 17, fontWeight: 600, color: OSCURO }}>HeyReach</span>
+            <span style={{ fontSize: 17, fontWeight: 600, color: OSCURO }}>{generico ? "Your outreach tool" : "HeyReach"}</span>
             <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: 0.6, color: GRIS_TEXTO }}>OUTREACH</span>
             <span style={{ marginLeft: "auto", fontSize: 14, color: VERDE_OSCURO, display: "flex", alignItems: "center", gap: 6 }}>
               <Tick color={VERDE_OSCURO} size={14} /> Connected
@@ -357,7 +358,7 @@ export const VentanaDestino: React.FC<{ o: number; elegido: boolean; pulsado: bo
           </div>
           <div style={{ position: "absolute", left: 24, top: 210, width: 512, height: 58, borderRadius: 10, border: `1px solid ${GRIS_BORDE}`, display: "flex", alignItems: "center", padding: "0 16px", gap: 12 }}>
             <div style={{ width: 30, height: 30, borderRadius: 7, background: "#F2F4F7", color: OSCURO, fontSize: 15, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center" }}>A</div>
-            <span style={{ fontSize: 17, fontWeight: 600, color: OSCURO }}>Ashby</span>
+            <span style={{ fontSize: 17, fontWeight: 600, color: OSCURO }}>{generico ? "Your ATS" : "Ashby"}</span>
             <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: 0.6, color: GRIS_TEXTO }}>ATS</span>
             <span style={{ marginLeft: "auto", fontSize: 14, color: GRIS_TEXTO }}>Needs your key</span>
           </div>
@@ -369,9 +370,9 @@ export const VentanaDestino: React.FC<{ o: number; elegido: boolean; pulsado: bo
           <div style={{ margin: "0 auto", width: 64, height: 64, borderRadius: 32, background: VERDE_CLARO, display: "flex", alignItems: "center", justifyContent: "center" }}>
             <Tick color={VERDE_OSCURO} size={32} />
           </div>
-          <div style={{ marginTop: 16, fontSize: 20, fontWeight: 700, color: OSCURO }}>Connected to HeyReach</div>
+          <div style={{ marginTop: 16, fontSize: 20, fontWeight: 700, color: OSCURO }}>{generico ? "Connected to your outreach tool" : "Connected to HeyReach"}</div>
           <div style={{ marginTop: 8, fontSize: 15, lineHeight: "23px", color: GRIS_TEXTO }}>
-            Everyone who passes your criteria goes straight into your LinkedIn campaign — including the new ones.
+            Everyone who passes your criteria {generico ? "goes straight into your campaign — including the new ones." : "goes straight into your LinkedIn campaign — including the new ones."}
           </div>
         </div>
       )}
