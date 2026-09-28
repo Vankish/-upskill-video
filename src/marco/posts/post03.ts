@@ -13,8 +13,8 @@ const LISTA: [number, number, number, number] = [240, 50, 1200, 1010];
 const MODAL: [number, number, number, number] = [400, 150, 1040, 830];
 const SECUENCIA: [number, number, number, number] = [240, 160, 1200, 1100];
 const PRIMEROS: [number, number, number, number] = [250, 160, 1190, 1000];
-const REJILLA: [number, number, number, number] = [240, 150, 1200, 1098];
-const RESPUESTA: [number, number, number, number] = [240, 330, 1200, 1000];
+const REJILLA: [number, number, number, number] = [240, 150, 1200, 1110];
+const RESPUESTA: [number, number, number, number] = [240, 270, 1200, 880];
 
 const clic = (t: number, volumen = 0.6) => ({ t, archivo: "sfx/Confirmation CLik.mp3", volumen });
 const barrido = (t: number, volumen = 0.3) => ({ t, archivo: "sfx/sfx-whoosh.wav", volumen });

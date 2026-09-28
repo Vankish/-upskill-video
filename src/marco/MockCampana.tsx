@@ -41,24 +41,32 @@ const PASOS: Paso[] = [
   { tipo: "Follow-up", cuando: "No reply · 5 days", texto: "No te escribo más después de este. Si en algún momento te interesa, aquí estoy.", escribe: 0.8 },
 ];
 
-const NOMBRES = [
-  "Laura", "Marc", "Sergio", "Ana", "Pablo", "Nerea", "Jordi", "Elena", "Iván", "Marta",
-  "Óscar", "Lucía", "Diego", "Clara", "Raúl", "Sara", "Álex", "Irene", "Carlos", "Paula",
-  "Javier", "Noelia", "Hugo", "Alba", "Rubén", "Cristina", "Tomás", "Eva", "Adrián", "Rocío",
-  "Víctor", "Silvia", "Andrés", "Julia", "Martín", "Inés", "Gonzalo", "Beatriz", "Mario", "Aitana",
-  "Luis", "Sofía", "Daniel", "Carla", "Íker", "Laia", "Rafa", "Olga", "Samuel", "Nuria",
+// Pantalla 3: lista con dos bloques. Arriba los que responden (van entrando con su mensaje),
+// abajo los que esperan respuesta con su proximo seguimiento. Los que responden y estaban
+// visibles abajo se pliegan de esa lista.
+type Persona = { nombre: string; rol: string; respuesta?: string; tResp?: number };
+const RESPONDEN: Persona[] = [
+  { nombre: "Elena M.", rol: "Sales Director · SaaS", respuesta: "Hola, sí me interesa. ¿Me cuentas más?", tResp: 20.5 },
+  { nombre: "Carlos R.", rol: "Head of Sales · HR Tech", respuesta: "Hola David, me interesa. ¿Lo hablamos el jueves?", tResp: 20.9 },
+  { nombre: "Tomás G.", rol: "Country Manager · Software", respuesta: "Encaja con lo que busco. ¿Es en remoto?", tResp: 21.3 },
+  { nombre: "Sofía L.", rol: "Sales Manager · B2B", respuesta: "Gracias por escribir. Cuéntame, sí.", tResp: 21.7 },
 ];
-const RESPONDEN = [7, 18, 26, 41];
-const ELEGIDO = 18; // el que se abre al final
-const RESPUESTA = "Hola David, me interesa. ¿Lo hablamos el jueves?";
-
-// Rejilla de los 50
-const COLS = 10;
-const CELDA_W = 86;
-const CELDA_H = 92;
-const HUECO = 7;
-const REJILLA_TOP = 250;
-const celda = (i: number) => ({ left: X + (i % COLS) * (CELDA_W + HUECO), top: REJILLA_TOP + Math.floor(i / COLS) * (CELDA_H + HUECO) });
+const ELEGIDO = 1; // Carlos: el que se destaca al final
+const ESPERAN: Persona[] = [
+  { nombre: "Laura P.", rol: "Sales Director · Fintech" },
+  RESPONDEN[0],
+  { nombre: "Marc S.", rol: "Head of Sales · SaaS" },
+  RESPONDEN[1],
+  { nombre: "Sergio F.", rol: "Sales Manager · Software" },
+  { nombre: "Ana B.", rol: "Account Director · HR Tech" },
+  { nombre: "Pablo V.", rol: "Sales Lead · B2B" },
+];
+const TOTAL = 50;
+const FILA_R = 84;
+const HUECO_R = 10;
+const FILA_E = 58;
+const HUECO_E = 8;
+const TOP_LISTA = 330;
 
 const LANZAR = { left: X + ANCHO_COL - 210, top: 176, width: 210 };
 
@@ -177,76 +185,152 @@ const PantallaSecuencia: React.FC<{ frame: number; fps: number; s: number }> = (
   );
 };
 
+const Avatar: React.FC<{ nombre: string; verde: boolean; size?: number }> = ({ nombre, verde, size = 40 }) => (
+  <div style={{ width: size, height: size, borderRadius: size / 2, background: verde ? "#D1FADF" : "#F2F4F7", color: verde ? VERDE_OSCURO : GRIS_TEXTO, fontSize: size * 0.42, fontWeight: 600, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+    {nombre[0]}
+  </div>
+);
+
+const Cabeza: React.FC<{ texto: string; n: number; color: string; fondo: string }> = ({ texto, n, color, fondo }) => (
+  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+    <span style={{ fontSize: 19, fontWeight: 700, color: OSCURO }}>{texto}</span>
+    <span style={{ minWidth: 30, height: 26, padding: "0 9px", borderRadius: 999, background: fondo, color, fontSize: 14, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center" }}>{n}</span>
+  </div>
+);
+
 const PantallaContactos: React.FC<{ frame: number; fps: number; s: number }> = ({ frame, fps, s }) => {
   const foco = entre(frame, T3.foco, T3.foco + 0.4, fps);
-  const msg = entre(frame, T3.mensaje, T3.mensaje + 0.4, fps);
-  const e = celda(ELEGIDO);
+  const boton = entre(frame, T3.mensaje, T3.mensaje + 0.35, fps);
+  const llegada = RESPONDEN.map((r) => entre(frame, r.tResp!, r.tResp! + 0.45, fps));
+  const nResp = RESPONDEN.filter((r) => s >= r.tResp!).length;
+  const enviado = s >= T3.enviados;
+  const esperando = s >= T3.sinRespuesta;
+  const hueco = Math.max(1, llegada.reduce((a, b) => a + b, 0));
+  const topEsperan = TOP_LISTA + hueco * (FILA_R + HUECO_R) + 30;
+  const plegado = (p: Persona) => (p.tResp ? entre(frame, p.tResp, p.tResp + 0.45, fps) : 0);
+  const visibles = ESPERAN.filter((p) => !p.tResp || s < p.tResp).length;
+  const resto = TOTAL - nResp - visibles;
+  const aparece = entre(frame, T3.pantalla3 + 0.1, T3.pantalla3 + 0.5, fps);
+  const atenua = 1 - 0.45 * foco;
+
+  let y = topEsperan + 46;
   return (
     <>
-      <div style={{ position: "absolute", left: X, top: 176, fontSize: 34, fontWeight: 700, color: OSCURO }}>Campaign · 50 people</div>
-      <div style={{ position: "absolute", left: X + ANCHO_COL - 120, top: 186 }}>
+      <div style={{ position: "absolute", left: X, top: 176, fontSize: 34, fontWeight: 700, color: OSCURO }}>Campaign · Responsable de ventas</div>
+      <div style={{ position: "absolute", left: X, top: 236, display: "flex", alignItems: "center", gap: 14, fontSize: 16, color: GRIS_TEXTO }}>
         <Chip texto="● Active" lleno color={VERDE} />
+        <span>
+          <b style={{ color: OSCURO }}>{enviado ? TOTAL : 0}</b> sent
+        </span>
+        <span>·</span>
+        <span>
+          <b style={{ color: VERDE_OSCURO }}>{nResp}</b> replied
+        </span>
+        <span>·</span>
+        <span>
+          <b style={{ color: OSCURO }}>{enviado ? TOTAL - nResp : 0}</b> waiting
+        </span>
       </div>
-      {NOMBRES.map((nombre, i) => {
-        const { left, top } = celda(i);
-        const tEnvio = T3.enviados + i * 0.03;
-        const aparece = entre(frame, T3.pantalla3 + 0.2 + (i % COLS) * 0.02, T3.pantalla3 + 0.5 + (i % COLS) * 0.02, fps);
-        const enviado = s >= tEnvio;
-        const responde = RESPONDEN.indexOf(i);
-        const tResp = responde >= 0 ? T3.respuestas[responde] : null;
-        const respondido = tResp !== null && s >= tResp;
-        const apaga = responde >= 0 ? 0 : entre(frame, T3.sinRespuesta + (i % COLS) * 0.03, T3.sinRespuesta + 0.45 + (i % COLS) * 0.03, fps);
-        const destello = respondido ? 1 - entre(frame, tResp!, tResp! + 0.8, fps) : 0;
-        const anillo = i === ELEGIDO ? foco : 0;
-        const estado = respondido ? "Replied" : apaga > 0.5 ? "No reply" : enviado ? "Sent" : "Queued";
-        const color = respondido ? VERDE_OSCURO : estado === "Sent" ? AZUL : GRIS_TEXTO;
+
+      {/* Te han respondido */}
+      <div style={{ position: "absolute", left: X, top: TOP_LISTA - 44, opacity: aparece }}>
+        <Cabeza texto="Replied" n={nResp} color={VERDE_OSCURO} fondo={VERDE_CLARO} />
+      </div>
+      {llegada[0] < 1 && (
+        <div style={{ position: "absolute", left: X, top: TOP_LISTA, width: ANCHO_COL, height: FILA_R, borderRadius: 14, border: "1px dashed #D0D5DD", opacity: aparece * (1 - llegada[0]), display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, color: GRIS_TEXTO }}>
+          {esperando ? "Waiting for the first reply…" : "No replies yet"}
+        </div>
+      )}
+      {RESPONDEN.map((r, i) => {
+        const a = llegada[i];
+        if (a <= 0) return null;
+        const destello = 1 - entre(frame, r.tResp!, r.tResp! + 0.9, fps);
+        const elegido = i === ELEGIDO ? foco : 0;
+        const apaga = i === ELEGIDO ? 0 : 0.45 * foco;
         return (
           <div
-            key={nombre}
+            key={r.nombre}
             style={{
               position: "absolute",
-              left,
-              top,
-              width: CELDA_W,
-              height: CELDA_H,
-              borderRadius: 12,
-              border: `${anillo > 0 ? 2 : 1}px solid ${anillo > 0 ? AZUL : respondido ? "#A6F4C5" : GRIS_BORDE}`,
-              background: respondido ? VERDE_CLARO : "#fff",
-              opacity: aparece * (1 - 0.6 * apaga),
-              transform: `scale(${1 + 0.12 * destello})`,
-              boxShadow: respondido ? `0 0 0 ${8 * destello}px rgba(18,183,106,${0.25 * destello})` : "none",
-              textAlign: "center",
+              left: X,
+              top: TOP_LISTA + i * (FILA_R + HUECO_R),
+              width: ANCHO_COL,
+              height: FILA_R,
+              borderRadius: 14,
+              border: `${elegido > 0 ? 2 : 1}px solid ${elegido > 0 ? AZUL : "#A6F4C5"}`,
+              background: "#fff",
+              opacity: a * (1 - apaga),
+              transform: `translateX(${(1 - a) * -30}px) scale(${1 + 0.02 * elegido})`,
+              boxShadow: elegido > 0 ? `0 12px 36px rgba(34,139,230,${0.18 * elegido})` : `0 0 0 ${7 * destello}px rgba(18,183,106,${0.22 * destello})`,
+              display: "flex",
+              alignItems: "center",
+              gap: 16,
+              padding: "0 18px",
+              boxSizing: "border-box",
             }}
           >
-            <div style={{ margin: "10px auto 0", width: 32, height: 32, borderRadius: 16, background: respondido ? "#D1FADF" : AZUL_CLARO, color: respondido ? VERDE_OSCURO : AZUL, fontSize: 14, fontWeight: 600, display: "flex", alignItems: "center", justifyContent: "center" }}>
-              {nombre[0]}
+            <Avatar nombre={r.nombre} verde />
+            <div style={{ width: 230, flexShrink: 0 }}>
+              <div style={{ fontSize: 17, fontWeight: 700, color: OSCURO }}>{r.nombre}</div>
+              <div style={{ fontSize: 13, color: GRIS_TEXTO, marginTop: 2 }}>{r.rol}</div>
             </div>
-            <div style={{ marginTop: 4, fontSize: 13, fontWeight: 600, color: OSCURO }}>{nombre}</div>
-            <div style={{ marginTop: 1, fontSize: 11, fontWeight: 600, color, display: "flex", alignItems: "center", justifyContent: "center", gap: 3 }}>
-              {(estado === "Sent" || respondido) && <Tick color={color} size={10} />}
-              {estado}
+            <div style={{ flex: 1, padding: "9px 14px", borderRadius: "4px 12px 12px 12px", background: "#F2F4F7", fontSize: 16, color: OSCURO, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{r.respuesta}</div>
+            <div style={{ position: "relative", width: 100, height: 40, flexShrink: 0 }}>
+              <div style={{ position: "absolute", right: 0, top: 7, opacity: i === ELEGIDO ? 1 - boton : 1 }}>
+                <Chip texto="Replied" lleno color={VERDE} />
+              </div>
+              {i === ELEGIDO && boton > 0 && <Boton texto="Reply" primario style={{ left: 0, top: 0, width: 100, height: 40, opacity: boton }} />}
             </div>
           </div>
         );
       })}
 
-      {msg > 0 && (
-        <div style={{ position: "absolute", left: X, top: 770, width: ANCHO_COL, height: 200, borderRadius: 16, border: `1px solid ${AZUL}`, background: "#fff", boxShadow: "0 12px 40px rgba(34,139,230,0.16)", opacity: msg, transform: `translateY(${(1 - msg) * 16}px)` }}>
-          <div style={{ position: "absolute", left: 22, top: 20, display: "flex", alignItems: "center", gap: 12 }}>
-            <div style={{ width: 40, height: 40, borderRadius: 20, background: "#D1FADF", color: VERDE_OSCURO, fontSize: 17, fontWeight: 600, display: "flex", alignItems: "center", justifyContent: "center" }}>{NOMBRES[ELEGIDO][0]}</div>
-            <div>
-              <div style={{ fontSize: 18, fontWeight: 700, color: OSCURO }}>{NOMBRES[ELEGIDO]} R.</div>
-              <div style={{ fontSize: 13, color: GRIS_TEXTO }}>Replied on LinkedIn</div>
+      {/* Esperando respuesta */}
+      <div style={{ position: "absolute", left: X, top: topEsperan, opacity: aparece * atenua }}>
+        <Cabeza texto="Waiting for reply" n={enviado ? TOTAL - nResp : 0} color={GRIS_TEXTO} fondo="#F2F4F7" />
+      </div>
+      {ESPERAN.map((p, i) => {
+        const pl = plegado(p);
+        const top = y;
+        y += (FILA_E + HUECO_E) * (1 - pl);
+        if (pl >= 1) return null;
+        const entra = entre(frame, T3.pantalla3 + 0.2 + i * 0.05, T3.pantalla3 + 0.5 + i * 0.05, fps);
+        const estado = esperando ? "No reply yet" : enviado ? "Sent" : "Queued";
+        return (
+          <div
+            key={p.nombre}
+            style={{
+              position: "absolute",
+              left: X,
+              top,
+              width: ANCHO_COL,
+              height: FILA_E * (1 - pl),
+              overflow: "hidden",
+              borderRadius: 12,
+              border: `1px solid ${GRIS_BORDE}`,
+              background: pl > 0 ? VERDE_CLARO : "#fff",
+              opacity: entra * (1 - pl) * atenua,
+              display: "flex",
+              alignItems: "center",
+              gap: 14,
+              padding: "0 18px",
+              boxSizing: "border-box",
+            }}
+          >
+            <Avatar nombre={p.nombre} verde={false} size={34} />
+            <div style={{ width: 200, flexShrink: 0, fontSize: 16, fontWeight: 600, color: OSCURO }}>{p.nombre}</div>
+            <div style={{ flex: 1, fontSize: 14, color: GRIS_TEXTO }}>{p.rol}</div>
+            <div style={{ width: 130, fontSize: 13, fontWeight: 600, color: estado === "Sent" ? AZUL : GRIS_TEXTO, display: "flex", alignItems: "center", gap: 5 }}>
+              {estado === "Sent" && <Tick color={AZUL} size={11} />}
+              {estado}
             </div>
+            <div style={{ width: 170, textAlign: "right", fontSize: 13, fontWeight: 600, color: AZUL, opacity: esperando ? 1 : 0 }}>↻ Follow-up in 3 days</div>
           </div>
-          <div style={{ position: "absolute", right: 22, top: 22 }}>
-            <Chip texto="Replied" lleno color={VERDE} />
-          </div>
-          <div style={{ position: "absolute", left: 22, top: 84, maxWidth: 560, padding: "12px 16px", borderRadius: "4px 12px 12px 12px", background: "#F2F4F7", fontSize: 19, lineHeight: "28px", color: OSCURO }}>{RESPUESTA}</div>
-          <Boton texto="Reply" primario style={{ right: 22, top: 136, width: 130 }} />
-        </div>
-      )}
-      {foco > 0 && msg === 0 && <div style={{ position: "absolute", left: e.left, top: e.top, width: CELDA_W, height: CELDA_H }} />}
+        );
+      })}
+      <div style={{ position: "absolute", left: X, top: y + 6, width: ANCHO_COL, textAlign: "center", fontSize: 15, color: GRIS_TEXTO, opacity: (enviado ? 1 : 0) * aparece * atenua }}>
+        + {resto} more waiting
+      </div>
     </>
   );
 };
