@@ -50,7 +50,6 @@ export const post03: MarcoProps = {
     { desde: 16.6, texto: "Les escribe a los 50" },
     { desde: 19.2, texto: "Los seguimientos los hace el agente" },
     { desde: 20.3, texto: "Tú solo atiendes a los interesados" },
-    { desde: 22.5, texto: "Y ahí entras tú" },
     { desde: 25.2, texto: "¿Prefieres escribir tú? También vale" },
     { desde: 27.6, texto: "El agente te ayuda en el paso que tú quieras" },
   ],
