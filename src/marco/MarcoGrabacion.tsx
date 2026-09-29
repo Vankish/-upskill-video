@@ -15,7 +15,8 @@ import { Audio } from "@remotion/media";
 import { MOCK_ALTO, MOCK_ANCHO, MockWeb } from "./MockWeb";
 import { MockResultados } from "./MockResultados";
 import { MockCampana } from "./MockCampana";
-import type { Cierre, MarcoProps } from "./tipos";
+import { MockEstrategias } from "./MockEstrategias";
+import type { Cierre, MarcoProps, Maqueta } from "./tipos";
 import { CH, CW, FPS, VENTANA } from "./layout";
 import { AZUL, AZUL_CLARO, BORDE, DEGRADADO, FUENTE, OSCURO } from "./estilo";
 
@@ -56,6 +57,9 @@ const PantallaCierre: React.FC<{ c: Cierre; desde: number }> = ({ c, desde }) =>
   );
 };
 
+const Replica: React.FC<{ maqueta?: Maqueta }> = ({ maqueta }) =>
+  maqueta === "resultados" ? <MockResultados /> : maqueta === "campana" ? <MockCampana /> : maqueta === "estrategias" ? <MockEstrategias /> : <MockWeb />;
+
 const ventanaTemporal = (frame: number, desde: number, hasta: number, fps: number) =>
   interpolate(
     frame,
@@ -87,10 +91,12 @@ const Fondo: React.FC = () => (
 );
 
 // Etiqueta de la serie + texto de apoyo que va cambiando con cada paso
-const Cabecera: React.FC<Pick<MarcoProps, "etiqueta" | "titulo" | "rotulos">> = ({ etiqueta, titulo, rotulos }) => {
+const Cabecera: React.FC<Pick<MarcoProps, "etiqueta" | "titulo" | "rotulos" | "etiquetas">> = ({ etiqueta: fija, titulo, rotulos, etiquetas }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const entrada = spring({ frame, fps, config: { damping: 200 } });
+  const etiquetaActual = etiquetas ? [...etiquetas].reverse().find((r) => frame >= r.desde * fps) : undefined;
+  const etiqueta = etiquetaActual?.texto ?? fija;
 
   const actual = [...rotulos].reverse().find((r) => frame >= r.desde * fps);
   const texto = actual?.texto ?? titulo;
@@ -246,7 +252,20 @@ const Pantalla: React.FC<MarcoProps> = (p) => {
             transform: `translate(${left}px, ${top}px) scale(${escala})`,
           }}
         >
-          {secuencias ?? (p.maqueta === "resultados" ? <MockResultados /> : p.maqueta === "campana" ? <MockCampana /> : <MockWeb />)}
+          {secuencias ??
+            (p.escenas ? (
+              p.escenas.map((e, i) => (
+                <Sequence key={`e${i}`} from={Math.round(e.desde * fps)} durationInFrames={Math.round((e.hasta - e.desde) * fps)}>
+                  <AbsoluteFill style={{ opacity: ventanaTemporal(frame, e.desde, e.hasta, fps) }}>
+                    <Sequence from={-Math.round(e.inicio * fps)}>
+                      <Replica maqueta={e.maqueta} />
+                    </Sequence>
+                  </AbsoluteFill>
+                </Sequence>
+              ))
+            ) : (
+              <Replica maqueta={p.maqueta} />
+            ))}
 
           {p.difuminados.map((d, i) => {
             const opacidad =
@@ -334,7 +353,7 @@ export const MarcoGrabacion: React.FC<MarcoProps> = (p) => {
       <Fondo />
       {sale < 1 && (
         <AbsoluteFill style={{ opacity: 1 - sale, transform: `translateY(${-60 * sale}px) scale(${1 - 0.04 * sale})` }}>
-          <Cabecera etiqueta={p.etiqueta} titulo={p.titulo} rotulos={p.rotulos} />
+          <Cabecera etiqueta={p.etiqueta} titulo={p.titulo} rotulos={p.rotulos} etiquetas={p.etiquetas} />
           <Pantalla {...p} />
         </AbsoluteFill>
       )}

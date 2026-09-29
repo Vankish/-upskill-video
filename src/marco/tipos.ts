@@ -58,7 +58,9 @@ export type MarcoProps = {
   efectos: Efecto[];
   volumenEfectos: number; // multiplica el volumen de todos los efectos
   duracionSinVideo: number;
-  maqueta?: "pedir-busqueda" | "resultados" | "campana"; // qué réplica se ve cuando no hay grabación
+  maqueta?: Maqueta; // qué réplica se ve cuando no hay grabación
+  escenas?: Escena[]; // si se ponen, se encadenan trozos de varias réplicas (vídeo resumen)
+  etiquetas?: Rotulo[]; // la etiqueta de arriba cambia con el tiempo (si no, `etiqueta` fija)
   cierre?: Cierre; // pantalla final de marca, se suma a la duración
 };
 
@@ -68,3 +70,9 @@ export type Cierre = {
   llamada: string; // lo que va en la píldora
   web?: string; // opcional: sin web, la pantalla acaba en la píldora
 };
+
+export type Maqueta = "pedir-busqueda" | "resultados" | "campana" | "estrategias";
+
+// Trozo de una réplica: se ve de `desde` a `hasta` (segundos del vídeo final),
+// empezando en el segundo `inicio` del guion propio de esa réplica.
+export type Escena = { maqueta: Maqueta; desde: number; hasta: number; inicio: number };
