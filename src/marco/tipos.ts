@@ -71,7 +71,7 @@ export type Cierre = {
   web?: string; // opcional: sin web, la pantalla acaba en la píldora
 };
 
-export type Maqueta = "pedir-busqueda" | "resultados" | "campana" | "estrategias";
+export type Maqueta = "pedir-busqueda" | "resultados" | "campana" | "estrategias" | "saber";
 
 // Trozo de una réplica: se ve de `desde` a `hasta` (segundos del vídeo final),
 // empezando en el segundo `inicio` del guion propio de esa réplica.

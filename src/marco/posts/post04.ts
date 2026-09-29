@@ -8,7 +8,7 @@ import { post03 } from "./post03";
 // Post 4 — "Una vacante, de principio a fin": resumen de la serie en un solo vídeo.
 // Encadena trozos de las réplicas de los posts 1-3 (con su cámara y sus sonidos, desplazados)
 // y añade lo que faltaba: las estrategias (el agente decide dónde y cómo buscar) y el ATS
-// como destino. Sin el chat del post 1: que el agente pregunte lo que falta está sin confirmar.
+// como destino, y un apartado final de notas ("Lo que conviene saber"). Sin el chat del post 1: que el agente pregunte lo que falta está sin confirmar.
 
 const W = 1440;
 const H = 1120;
@@ -21,6 +21,10 @@ const fuente: Record<Maqueta, { camara: PuntoCamara[]; efectos: Efecto[] }> = {
   "pedir-busqueda": post01,
   resultados: post02,
   campana: post03,
+  saber: {
+    camara: [cam(0, [80, 110, 1360, 1030])],
+    efectos: [0.6, 2.4, 4.2, 6.0].map((t) => ({ t, archivo: "sfx/sfx-pulse.wav", volumen: 0.45 })),
+  },
   estrategias: {
     camara: camEstrategias,
     efectos: [
@@ -63,6 +67,7 @@ const TROZOS: Trozo[] = [
   { maqueta: "campana", inicio: 7.8, fin: 12.6, rotulos: [[0, "Si quieres, te prepara el mensaje y los seguimientos"]] },
   { maqueta: "campana", inicio: 13.4, fin: 16.0, rotulos: [[0, "Tú decides si sale"]] },
   { maqueta: "campana", inicio: 19.8, fin: 24.6, rotulos: [[0, "Y hablas solo con quien responde"], [2.6, "Tú eliges en qué pasos te ayuda"]] },
+  { maqueta: "saber", inicio: 0, fin: 8.4, etiqueta: "ANTES DE ACABAR", rotulos: [[0, "Lo que conviene saber"]] },
 ];
 
 const escenas: Escena[] = [];

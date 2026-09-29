@@ -16,6 +16,7 @@ import { MOCK_ALTO, MOCK_ANCHO, MockWeb } from "./MockWeb";
 import { MockResultados } from "./MockResultados";
 import { MockCampana } from "./MockCampana";
 import { MockEstrategias } from "./MockEstrategias";
+import { MockSaber } from "./MockSaber";
 import type { Cierre, MarcoProps, Maqueta } from "./tipos";
 import { CH, CW, FPS, VENTANA } from "./layout";
 import { AZUL, AZUL_CLARO, BORDE, DEGRADADO, FUENTE, OSCURO } from "./estilo";
@@ -58,7 +59,7 @@ const PantallaCierre: React.FC<{ c: Cierre; desde: number }> = ({ c, desde }) =>
 };
 
 const Replica: React.FC<{ maqueta?: Maqueta }> = ({ maqueta }) =>
-  maqueta === "resultados" ? <MockResultados /> : maqueta === "campana" ? <MockCampana /> : maqueta === "estrategias" ? <MockEstrategias /> : <MockWeb />;
+  maqueta === "resultados" ? <MockResultados /> : maqueta === "campana" ? <MockCampana /> : maqueta === "estrategias" ? <MockEstrategias /> : maqueta === "saber" ? <MockSaber /> : <MockWeb />;
 
 const ventanaTemporal = (frame: number, desde: number, hasta: number, fps: number) =>
   interpolate(
