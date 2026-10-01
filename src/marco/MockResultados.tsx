@@ -133,6 +133,19 @@ const ALTO_CERRADA = 86;
 // Ficha abierta: cabecera + detalles + una línea por criterio (con 5 criterios, 530)
 const altoAbierta = (criterios: number) => 280 + criterios * 50;
 
+const IconoContacto: React.FC<{ tipo: "email" | "telefono" }> = ({ tipo }) => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke={VERDE_OSCURO} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    {tipo === "email" ? (
+      <>
+        <rect x="3" y="5" width="18" height="14" rx="2" />
+        <path d="M3 7l9 6 9-6" />
+      </>
+    ) : (
+      <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" />
+    )}
+  </svg>
+);
+
 export const Tarjeta: React.FC<{ p: Perfil; top: number; o: number; abierta: number; nuevo: boolean; frame: number; fps: number; brilloLinkedin: number; enr: number }> = ({
   p,
   top,
@@ -144,7 +157,8 @@ export const Tarjeta: React.FC<{ p: Perfil; top: number; o: number; abierta: num
   brilloLinkedin,
   enr,
 }) => {
-  const { detalles: DETALLES, contacto: CONTACTO, criteriosPerfil: CRITERIOS } = useContenido();
+  const { detalles: DETALLES, contacto: CONTACTO, criteriosPerfil: CRITERIOS, contactoDeSerie } = useContenido();
+  if (contactoDeSerie) enr = 1;
   const total = CRITERIOS.length;
   const ALTO_ABIERTA = altoAbierta(total);
   return (
@@ -180,6 +194,18 @@ export const Tarjeta: React.FC<{ p: Perfil; top: number; o: number; abierta: num
     <div style={{ position: "absolute", left: 128, top: 50, fontSize: 14, color: GRIS_TEXTO }}>
       {p.puesto} · {p.empresa} · {p.ciudad}
     </div>
+    {contactoDeSerie && p.email && (
+      <div style={{ position: "absolute", left: 470, top: 50, display: "flex", gap: 22, fontSize: 14, color: OSCURO }}>
+        <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
+          <IconoContacto tipo="email" />
+          {p.email}
+        </span>
+        <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
+          <IconoContacto tipo="telefono" />
+          {p.telefono}
+        </span>
+      </div>
+    )}
     <div style={{ position: "absolute", right: 18, top: 18, display: "flex", gap: 8 }}>
       <Chip texto={p.criterios === total ? "Strong match" : "Good match"} color={p.criterios === total ? VERDE_OSCURO : "#DC6803"} />
       <Chip texto={`${p.criterios} criteria met`} lleno color={p.criterios === total ? VERDE : "#F79009"} />
@@ -430,7 +456,7 @@ const PanelChat: React.FC<{ o: number; frame: number; fps: number }> = ({ o, fra
 };
 
 export const MockResultados: React.FC = () => {
-  const { perfiles: PERFILES, nuevos: NUEVOS, tituloBusqueda, resumenBusqueda, criteriosPerfil } = useContenido();
+  const { perfiles: PERFILES, nuevos: NUEVOS, tituloBusqueda, resumenBusqueda, criteriosPerfil, contactoDeSerie } = useContenido();
   const ALTO_ABIERTA = altoAbierta(criteriosPerfil.length);
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -444,7 +470,7 @@ export const MockResultados: React.FC = () => {
 
   const abierta = Math.min(entre(frame, T2.abre, T2.abre + 0.4, fps), 1 - entre(frame, T2.cierra, T2.cierra + 0.4, fps));
   const oChat = Math.min(entre(frame, T2.chat.abre, T2.chat.abre + 0.35, fps), 1 - entre(frame, T2.chat.cierra, T2.chat.cierra + 0.35, fps));
-  const enr = entre(frame, T2.enriquece, T2.enriquece + 0.8, fps);
+  const enr = contactoDeSerie ? 1 : entre(frame, T2.enriquece, T2.enriquece + 0.8, fps);
   const brilloLinkedin = Math.min(entre(frame, T2.linkedin[0], T2.linkedin[0] + 0.3, fps), 1 - entre(frame, T2.linkedin[1], T2.linkedin[1] + 0.3, fps));
 
   const oMonitor = Math.min(entre(frame, T2.clickMonitor, T2.clickMonitor + 0.3, fps), 1 - entre(frame, T2.clickActivar + 0.2, T2.clickActivar + 0.5, fps));

@@ -4,7 +4,7 @@ import { type ReactNode, createContext, useContext } from "react";
 // de candidatos de los posts 1-4; cada escena puede pedir otra variante (post 5: clientes B2B).
 // Todos los nombres, empresas y mensajes son INVENTADOS.
 
-export type Perfil = { nombre: string; puesto: string; empresa: string; ciudad: string; criterios: number };
+export type Perfil = { nombre: string; puesto: string; empresa: string; ciudad: string; criterios: number; email?: string; telefono?: string };
 export type CriterioPedido = { color: string; alto: number; texto: string };
 export type Paso = { tipo: string; cuando: string; texto: string; escribe: number };
 export type Persona = { nombre: string; rol: string; respuesta?: string; tResp?: number };
@@ -25,6 +25,7 @@ export type Contenido = {
   responden: Persona[];
   esperan: Persona[];
   elegido: number; // el que se destaca al final de la campaña
+  contactoDeSerie: boolean; // email y teléfono ya en cada ficha, sin pedirlos por el chat
 };
 
 export type Variante = "candidatos" | "b2b-ideal" | "b2b-lista";
@@ -103,6 +104,7 @@ const CANDIDATOS: Contenido = {
     { nombre: "Pablo V.", rol: "Sales Lead · B2B" },
   ],
   elegido: 1,
+  contactoDeSerie: false,
 };
 
 // ── Post 5: buscar clientes (B2B) ─────────────────────────────────────────────
@@ -126,17 +128,17 @@ const B2B_LISTA: Contenido = {
   nombreCampana: "Clientes B2B",
   resumenBusqueda: "Quiero llegar a los directores comerciales y a los CEOs de estas 30 empresas: Nubio, Kraftia, Datalia, Tecnova, Lumbra, Ventix…",
   perfiles: [
-    { nombre: "Lucía F.", puesto: "CEO", empresa: "Nubio", ciudad: "Madrid", criterios: 3 },
-    { nombre: "Andrés P.", puesto: "Director comercial", empresa: "Kraftia", ciudad: "Barcelona", criterios: 3 },
-    { nombre: "Valeria R.", puesto: "Head of Sales", empresa: "Datalia", ciudad: "Ciudad de México", criterios: 3 },
-    { nombre: "Martín G.", puesto: "CEO", empresa: "Tecnova", ciudad: "Buenos Aires", criterios: 3 },
-    { nombre: "Irene S.", puesto: "Directora comercial", empresa: "Lumbra", ciudad: "Valencia", criterios: 3 },
-    { nombre: "Diego M.", puesto: "Head of Sales", empresa: "Ventix", ciudad: "Bogotá", criterios: 3 },
+    { nombre: "Lucía F.", puesto: "CEO", empresa: "Nubio", ciudad: "Madrid", criterios: 3, email: "lucia.f••••@nubio.io", telefono: "+34 6•• ••• •••" },
+    { nombre: "Andrés P.", puesto: "Director comercial", empresa: "Kraftia", ciudad: "Barcelona", criterios: 3, email: "andres.p••••@kraftia.com", telefono: "+34 6•• ••• •••" },
+    { nombre: "Valeria R.", puesto: "Head of Sales", empresa: "Datalia", ciudad: "Ciudad de México", criterios: 3, email: "valeria.r••••@datalia.mx", telefono: "+52 55 •••• ••••" },
+    { nombre: "Martín G.", puesto: "CEO", empresa: "Tecnova", ciudad: "Buenos Aires", criterios: 3, email: "martin.g••••@tecnova.com.ar", telefono: "+54 9 11 •••• ••••" },
+    { nombre: "Irene S.", puesto: "Directora comercial", empresa: "Lumbra", ciudad: "Valencia", criterios: 3, email: "irene.s••••@lumbra.es", telefono: "+34 6•• ••• •••" },
+    { nombre: "Diego M.", puesto: "Head of Sales", empresa: "Ventix", ciudad: "Bogotá", criterios: 3, email: "diego.m••••@ventix.co", telefono: "+57 3•• ••• ••••" },
   ],
   nuevos: [
-    { nombre: "Sara N.", puesto: "CEO", empresa: "Ondara", ciudad: "Sevilla", criterios: 3 },
-    { nombre: "Hugo L.", puesto: "Director comercial", empresa: "Coremia", ciudad: "Santiago de Chile", criterios: 3 },
-    { nombre: "Paula D.", puesto: "CEO", empresa: "Brisa Labs", ciudad: "Lima", criterios: 3 },
+    { nombre: "Sara N.", puesto: "CEO", empresa: "Ondara", ciudad: "Sevilla", criterios: 3, email: "sara.n••••@ondara.es", telefono: "+34 6•• ••• •••" },
+    { nombre: "Hugo L.", puesto: "Director comercial", empresa: "Coremia", ciudad: "Santiago de Chile", criterios: 3, email: "hugo.l••••@coremia.cl", telefono: "+56 9 •••• ••••" },
+    { nombre: "Paula D.", puesto: "CEO", empresa: "Brisa Labs", ciudad: "Lima", criterios: 3, email: "paula.d••••@brisalabs.pe", telefono: "+51 9•• ••• •••" },
   ],
   detalles: [
     ["Title", "CEO y cofundadora"],
@@ -145,7 +147,7 @@ const B2B_LISTA: Contenido = {
     ["LinkedIn", "linkedin.com/in/lucia-f-••••••"],
   ],
   contacto: [
-    ["Email", "lucia.f••••@••••••.com"],
+    ["Email", "lucia.f••••@nubio.io"],
     ["Phone", "+34 6•• ••• •••"],
   ],
   criteriosPerfil: [
@@ -169,6 +171,7 @@ const B2B_LISTA: Contenido = {
     { nombre: "Paula D.", rol: "CEO · Brisa Labs" },
   ],
   elegido: 1,
+  contactoDeSerie: true,
 };
 
 const B2B_IDEAL: Contenido = {
