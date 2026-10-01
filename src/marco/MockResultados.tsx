@@ -1,6 +1,7 @@
 import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import { AZUL, AZUL_CLARO, DEGRADADO, FUENTE, OSCURO } from "./estilo";
 import { AvatarAgente, Cabecera, Circulos, Cursor } from "./MockWeb";
+import { useContenido, type Perfil } from "./contenido";
 
 // Post 2 — página de resultados de una búsqueda.
 // Estructura copiada de la app real de Orbit (orbitpeople.ai/searches/…, vista el 18-sept):
@@ -20,47 +21,10 @@ const X = 260; // columna principal
 const PRECIO = 0.04; // $ por perfil (4-5 centavos; se enseña el de abajo)
 const ANCHO_COL = 920;
 
-type Perfil = { nombre: string; puesto: string; empresa: string; ciudad: string; criterios: number };
-
-export const PERFILES: Perfil[] = [
-  { nombre: "Laura M.", puesto: "Directora comercial", empresa: "Software de RRHH", ciudad: "Madrid", criterios: 5 },
-  { nombre: "Marc P.", puesto: "Head of Sales", empresa: "SaaS B2B", ciudad: "Barcelona", criterios: 5 },
-  { nombre: "Sergio R.", puesto: "Director de ventas", empresa: "Startup HR tech", ciudad: "Valencia", criterios: 5 },
-  { nombre: "Ana G.", puesto: "Sales Manager", empresa: "Software de nóminas", ciudad: "Madrid", criterios: 5 },
-  { nombre: "Pablo V.", puesto: "Country Manager", empresa: "Plataforma de talento", ciudad: "Bilbao", criterios: 5 },
-  { nombre: "Nerea C.", puesto: "Directora de ventas", empresa: "SaaS de formación", ciudad: "Sevilla", criterios: 5 },
-];
-
-const NUEVOS: Perfil[] = [
-  { nombre: "Jordi T.", puesto: "Director comercial", empresa: "Software de talento", ciudad: "Barcelona", criterios: 5 },
-  { nombre: "Elena S.", puesto: "Head of Sales Iberia", empresa: "HR SaaS", ciudad: "Madrid", criterios: 5 },
-  { nombre: "Iván R.", puesto: "Sales Director", empresa: "Software de selección", ciudad: "Zaragoza", criterios: 5 },
-];
-
-const DETALLES: [string, string][] = [
-  ["Title", "Directora comercial"],
-  ["Company", "Software de RRHH (40 empleados)"],
-  ["Location", "Madrid, Spain"],
-  ["LinkedIn", "linkedin.com/in/laura-m-••••••"],
-];
-
-// Lo que añade el enriquecimiento cuando se le pide por el chat
-const CONTACTO: [string, string][] = [
-  ["Email", "laura.m••••@••••••.com"],
-  ["Phone", "+34 6•• ••• •••"],
-];
-const EXTRA = CONTACTO.length * 30;
+const EXTRA = 2 * 30; // dos datos de contacto
 
 const PIDE = "¿Me sacas el email y el teléfono de los que encajan?";
 const RESPONDE = "Hecho. Ya tienes el email y el teléfono en la ficha de cada uno.";
-
-const CRITERIOS: [string, string][] = [
-  ["Dirección comercial en software, España, 5+ años", "Directora comercial desde 2017 en una empresa de software de Madrid."],
-  ["Ha vendido a departamentos de RRHH", "Su empresa vende software a equipos de RRHH; ella lleva esas cuentas."],
-  ["Inglés fluido", "Lleva cuentas internacionales y su perfil está escrito en inglés."],
-  ["Startup y equipo desde cero (preferible)", "Primera comercial de la empresa; hoy dirige un equipo de 7."],
-  ["No viene de grandes consultoras", "Toda su carrera en empresas de producto, ninguna consultora."],
-];
 
 // Guion en segundos
 export const T2 = {
@@ -166,7 +130,8 @@ export const Chip: React.FC<{ texto: string; lleno?: boolean; color?: string }> 
 );
 
 const ALTO_CERRADA = 86;
-const ALTO_ABIERTA = 530;
+// Ficha abierta: cabecera + detalles + una línea por criterio (con 5 criterios, 530)
+const altoAbierta = (criterios: number) => 280 + criterios * 50;
 
 export const Tarjeta: React.FC<{ p: Perfil; top: number; o: number; abierta: number; nuevo: boolean; frame: number; fps: number; brilloLinkedin: number; enr: number }> = ({
   p,
@@ -178,7 +143,11 @@ export const Tarjeta: React.FC<{ p: Perfil; top: number; o: number; abierta: num
   fps,
   brilloLinkedin,
   enr,
-}) => (
+}) => {
+  const { detalles: DETALLES, contacto: CONTACTO, criteriosPerfil: CRITERIOS } = useContenido();
+  const total = CRITERIOS.length;
+  const ALTO_ABIERTA = altoAbierta(total);
+  return (
   <div
     style={{
       position: "absolute",
@@ -212,8 +181,8 @@ export const Tarjeta: React.FC<{ p: Perfil; top: number; o: number; abierta: num
       {p.puesto} · {p.empresa} · {p.ciudad}
     </div>
     <div style={{ position: "absolute", right: 18, top: 18, display: "flex", gap: 8 }}>
-      <Chip texto={p.criterios === 5 ? "Strong match" : "Good match"} color={p.criterios === 5 ? VERDE_OSCURO : "#DC6803"} />
-      <Chip texto={`${p.criterios} criteria met`} lleno color={p.criterios === 5 ? VERDE : "#F79009"} />
+      <Chip texto={p.criterios === total ? "Strong match" : "Good match"} color={p.criterios === total ? VERDE_OSCURO : "#DC6803"} />
+      <Chip texto={`${p.criterios} criteria met`} lleno color={p.criterios === total ? VERDE : "#F79009"} />
     </div>
 
     {abierta > 0 && (
@@ -270,7 +239,8 @@ export const Tarjeta: React.FC<{ p: Perfil; top: number; o: number; abierta: num
       </div>
     )}
   </div>
-);
+  );
+};
 
 export const Dato: React.FC<{ left: number; etiqueta: string; children: React.ReactNode }> = ({ left, etiqueta, children }) => (
   <div style={{ position: "absolute", left, top: 76 }}>
@@ -460,6 +430,8 @@ const PanelChat: React.FC<{ o: number; frame: number; fps: number }> = ({ o, fra
 };
 
 export const MockResultados: React.FC = () => {
+  const { perfiles: PERFILES, nuevos: NUEVOS, tituloBusqueda, resumenBusqueda, criteriosPerfil } = useContenido();
+  const ALTO_ABIERTA = altoAbierta(criteriosPerfil.length);
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const s = frame / fps;
@@ -524,9 +496,9 @@ export const MockResultados: React.FC = () => {
         />
       ))}
 
-      <div style={{ position: "absolute", left: X, top: 176, fontSize: 34, fontWeight: 700, color: OSCURO }}>Responsable de ventas · software</div>
+      <div style={{ position: "absolute", left: X, top: 176, fontSize: 34, fontWeight: 700, color: OSCURO }}>{tituloBusqueda}</div>
       <div style={{ position: "absolute", left: X, top: 230, width: ANCHO_COL, paddingLeft: 14, borderLeft: `3px solid ${GRIS_BORDE}`, fontSize: 15, lineHeight: "23px", color: GRIS_TEXTO }}>
-        Busco un responsable de ventas para una empresa de software en Barcelona. Tiene que haber vendido a departamentos de RRHH y hablar inglés con soltura…
+        {resumenBusqueda}
       </div>
 
       <div style={{ position: "absolute", left: X, top: 300, width: ANCHO_COL, height: 66, borderRadius: 12, border: `1px dashed ${conectado > 0 ? VERDE : "#D0D5DD"}`, background: conectado > 0 ? VERDE_CLARO : "#fff" }}>

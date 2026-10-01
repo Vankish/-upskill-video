@@ -1,7 +1,8 @@
 import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import { AZUL, AZUL_CLARO, FUENTE, OSCURO } from "./estilo";
 import { AvatarAgente, Cabecera, Circulos, Cursor } from "./MockWeb";
-import { Boton, Chip, Dato, GRIS_BORDE, GRIS_TEXTO, PERFILES, Tarjeta, Tick, VentanaDestino, VERDE, VERDE_CLARO, VERDE_OSCURO, entre } from "./MockResultados";
+import { useContenido, type Paso, type Persona } from "./contenido";
+import { Boton, Chip, Dato, GRIS_BORDE, GRIS_TEXTO, Tarjeta, Tick, VentanaDestino, VERDE, VERDE_CLARO, VERDE_OSCURO, entre } from "./MockResultados";
 
 // Post 3 — la campaña. Tres pantallas:
 //  1. Resultados → "Where do these people go?" → HeyReach (ventana calcada de la app real de Orbit).
@@ -32,35 +33,6 @@ export const T3 = {
   mensaje: 23.4,
 };
 
-type Paso = { tipo: string; cuando: string; texto: string; escribe: number };
-
-const PASOS: Paso[] = [
-  { tipo: "Connection request", cuando: "Day 0", texto: "Hola {{firstName}}, he visto que llevas las ventas de {{companyName}} a equipos de RRHH. Me gustaría conectar.", escribe: 1.4 },
-  { tipo: "Message", cuando: "When they accept", texto: "Gracias por aceptar. Busco a alguien que dirija las ventas de una empresa de software en Barcelona. ¿Te cuento?", escribe: 1.0 },
-  { tipo: "Follow-up", cuando: "No reply · 3 days", texto: "{{firstName}}, por si se te pasó: ¿te encaja hablarlo 10 minutos esta semana?", escribe: 0.8 },
-  { tipo: "Follow-up", cuando: "No reply · 5 days", texto: "No te escribo más después de este. Si en algún momento te interesa, aquí estoy.", escribe: 0.8 },
-];
-
-// Pantalla 3: lista con dos bloques. Arriba los que responden (van entrando con su mensaje),
-// abajo los que esperan respuesta con su proximo seguimiento. Los que responden y estaban
-// visibles abajo se pliegan de esa lista.
-type Persona = { nombre: string; rol: string; respuesta?: string; tResp?: number };
-const RESPONDEN: Persona[] = [
-  { nombre: "Elena M.", rol: "Sales Director · SaaS", respuesta: "Hola, sí me interesa. ¿Me cuentas más?", tResp: 20.5 },
-  { nombre: "Carlos R.", rol: "Head of Sales · HR Tech", respuesta: "Hola David, me interesa. ¿Lo hablamos el jueves?", tResp: 20.9 },
-  { nombre: "Tomás G.", rol: "Country Manager · Software", respuesta: "Encaja con lo que busco. ¿Es en remoto?", tResp: 21.3 },
-  { nombre: "Sofía L.", rol: "Sales Manager · B2B", respuesta: "Gracias por escribir. Cuéntame, sí.", tResp: 21.7 },
-];
-const ELEGIDO = 1; // Carlos: el que se destaca al final
-const ESPERAN: Persona[] = [
-  { nombre: "Laura P.", rol: "Sales Director · Fintech" },
-  RESPONDEN[0],
-  { nombre: "Marc S.", rol: "Head of Sales · SaaS" },
-  RESPONDEN[1],
-  { nombre: "Sergio F.", rol: "Sales Manager · Software" },
-  { nombre: "Ana B.", rol: "Account Director · HR Tech" },
-  { nombre: "Pablo V.", rol: "Sales Lead · B2B" },
-];
 const TOTAL = 50;
 const FILA_R = 84;
 const HUECO_R = 10;
@@ -123,14 +95,16 @@ const PasoCard: React.FC<{ p: Paso; i: number; top: number; frame: number; fps: 
   );
 };
 
-const PantallaResultados: React.FC<{ frame: number; fps: number; conectado: number }> = ({ frame, fps, conectado }) => (
+const PantallaResultados: React.FC<{ frame: number; fps: number; conectado: number }> = ({ frame, fps, conectado }) => {
+  const { perfiles: PERFILES, tituloBusqueda, resumenBusqueda } = useContenido();
+  return (
   <>
     {PERFILES.map((p, i) => (
       <Tarjeta key={p.nombre} p={p} top={392 + i * 98} o={entre(frame, T3.tarjetas[i], T3.tarjetas[i] + 0.35, fps)} abierta={0} nuevo={false} frame={frame} fps={fps} brilloLinkedin={0} enr={0} />
     ))}
-    <div style={{ position: "absolute", left: X, top: 176, fontSize: 34, fontWeight: 700, color: OSCURO }}>Responsable de ventas · software</div>
+    <div style={{ position: "absolute", left: X, top: 176, fontSize: 34, fontWeight: 700, color: OSCURO }}>{tituloBusqueda}</div>
     <div style={{ position: "absolute", left: X, top: 230, width: ANCHO_COL, paddingLeft: 14, borderLeft: `3px solid ${GRIS_BORDE}`, fontSize: 15, lineHeight: "23px", color: GRIS_TEXTO }}>
-      Busco un responsable de ventas para una empresa de software en Barcelona. Tiene que haber vendido a departamentos de RRHH y hablar inglés con soltura…
+      {resumenBusqueda}
     </div>
     <div style={{ position: "absolute", left: X, top: 300, width: ANCHO_COL, height: 66, borderRadius: 12, border: `1px dashed ${conectado > 0 ? VERDE : "#D0D5DD"}`, background: conectado > 0 ? VERDE_CLARO : "#fff" }}>
       <div style={{ position: "absolute", left: 18, top: 12, fontSize: 16, fontWeight: 600, color: OSCURO }}>{conectado > 0 ? "People go to your outreach tool" : "Set up where these people go"}</div>
@@ -156,15 +130,17 @@ const PantallaResultados: React.FC<{ frame: number; fps: number; conectado: numb
       DONE
     </div>
   </>
-);
+  );
+};
 
 const PantallaSecuencia: React.FC<{ frame: number; fps: number; s: number }> = ({ frame, fps, s }) => {
+  const { pasos: PASOS, nombreCampana } = useContenido();
   const activa = s >= T3.clickLanzar + 0.2;
   const pulsado = s >= T3.clickLanzar && s < T3.clickLanzar + 0.18;
   const foco = s >= 13.7 && s < 15.0;
   return (
     <>
-      <div style={{ position: "absolute", left: X, top: 176, fontSize: 34, fontWeight: 700, color: OSCURO }}>Campaign · Responsable de ventas</div>
+      <div style={{ position: "absolute", left: X, top: 176, fontSize: 34, fontWeight: 700, color: OSCURO }}>Campaign · {nombreCampana}</div>
       <div style={{ position: "absolute", left: X, top: 230, display: "flex", alignItems: "center", gap: 12 }}>
         <div style={{ width: 26, height: 26, borderRadius: 6, background: "#0A66C2", color: "#fff", fontSize: 13, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center" }}>in</div>
         <span style={{ fontSize: 16, fontWeight: 600, color: OSCURO }}>Your outreach tool</span>
@@ -199,6 +175,7 @@ const Cabeza: React.FC<{ texto: string; n: number; color: string; fondo: string 
 );
 
 const PantallaContactos: React.FC<{ frame: number; fps: number; s: number }> = ({ frame, fps, s }) => {
+  const { responden: RESPONDEN, esperan: ESPERAN, elegido: ELEGIDO, nombreCampana } = useContenido();
   const foco = entre(frame, T3.foco, T3.foco + 0.4, fps);
   const boton = entre(frame, T3.mensaje, T3.mensaje + 0.35, fps);
   const llegada = RESPONDEN.map((r) => entre(frame, r.tResp!, r.tResp! + 0.45, fps));
@@ -216,7 +193,7 @@ const PantallaContactos: React.FC<{ frame: number; fps: number; s: number }> = (
   let y = topEsperan + 46;
   return (
     <>
-      <div style={{ position: "absolute", left: X, top: 176, fontSize: 34, fontWeight: 700, color: OSCURO }}>Campaign · Responsable de ventas</div>
+      <div style={{ position: "absolute", left: X, top: 176, fontSize: 34, fontWeight: 700, color: OSCURO }}>Campaign · {nombreCampana}</div>
       <div style={{ position: "absolute", left: X, top: 236, display: "flex", alignItems: "center", gap: 14, fontSize: 16, color: GRIS_TEXTO }}>
         <Chip texto="● Active" lleno color={VERDE} />
         <span>

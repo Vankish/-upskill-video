@@ -1,5 +1,6 @@
 import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { AZUL, AZUL_CLARO, DEGRADADO, FUENTE, OSCURO } from "./estilo";
+import { useContenido } from "./contenido";
 
 // Réplica de connectupskill.com/candidate-discovery (medidas en px CSS del navegador a 1440 de ancho).
 // Se usa mientras no hay grabación; con `video` en el post, se sustituye por la grabación real.
@@ -11,20 +12,6 @@ const GRIS_BORDE = "#DEE2E6";
 const GRIS_INPUT = "#CED4DA";
 const GRIS_TEXTO = "#868E96";
 const SKELETON = "#E9ECEF";
-
-const ENCARGO =
-  "Busco un responsable de ventas para una empresa de software en Barcelona. Tiene que haber vendido a departamentos de RRHH y hablar inglés con soltura. Si viene de startup y ha montado un equipo desde cero, mejor. Nadie de las grandes consultoras.";
-
-const CRITERIOS = [
-  { color: "rgb(0, 0, 255)", alto: 77, texto: "Ocupa un puesto de dirección comercial en una empresa de software en España, con más de 5 años vendiendo software" },
-  { color: "rgb(0, 128, 0)", alto: 77, texto: "Experiencia demostrada vendiendo soluciones de software a departamentos de Recursos Humanos (RRHH)" },
-  { color: "rgb(255, 165, 0)", alto: 40, texto: "Inglés fluido (nivel profesional)" },
-  { color: "rgb(255, 0, 0)", alto: 77, texto: "Ha trabajado en una startup y ha montado un equipo de ventas desde cero (preferible, pero no imprescindible)" },
-  { color: "rgb(238, 130, 238)", alto: 58, texto: "No ha trabajado anteriormente en grandes consultoras" },
-];
-
-export const MENSAJE_AGENTE =
-  "¡Genial! Me pongo con esta nueva búsqueda. Dame un par de minutos y te entrego los primeros 20 resultados para que veas si son lo que buscas.";
 
 // Guion de la maqueta, en segundos
 const CHAT = {
@@ -161,6 +148,7 @@ const BotonMas: React.FC<{ top: number }> = ({ top }) => (
 
 // ── pantalla 1: portada con el buscador ───────────────────────────────────────
 const Portada: React.FC = () => {
+  const { encargo: ENCARGO } = useContenido();
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const texto = ENCARGO.slice(0, Math.floor(entre(frame, T.escribe[0], T.escribe[1], fps) * ENCARGO.length));
@@ -303,6 +291,7 @@ const Escribiendo: React.FC<{ top: number }> = ({ top }) => {
 };
 
 const Chat: React.FC = () => {
+  const { encargo: ENCARGO } = useContenido();
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const c = T.chat;
@@ -401,6 +390,7 @@ const TarjetaEsqueleto: React.FC<{ top: number; brillo: number | null }> = ({ to
 };
 
 const Criterios: React.FC = () => {
+  const { encargo: ENCARGO, criteriosPedidos: CRITERIOS, mensajeAgente: MENSAJE_AGENTE } = useContenido();
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const buscando = frame >= T.agente * fps;

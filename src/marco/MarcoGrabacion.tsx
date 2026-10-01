@@ -18,6 +18,7 @@ import { MockCampana } from "./MockCampana";
 import { MockEstrategias } from "./MockEstrategias";
 import { MockSaber } from "./MockSaber";
 import type { Cierre, MarcoProps, Maqueta } from "./tipos";
+import { ProveedorContenido, type Variante } from "./contenido";
 import { CH, CW, FPS, VENTANA } from "./layout";
 import { AZUL, AZUL_CLARO, BORDE, DEGRADADO, FUENTE, OSCURO } from "./estilo";
 
@@ -58,8 +59,11 @@ const PantallaCierre: React.FC<{ c: Cierre; desde: number }> = ({ c, desde }) =>
   );
 };
 
-const Replica: React.FC<{ maqueta?: Maqueta }> = ({ maqueta }) =>
-  maqueta === "resultados" ? <MockResultados /> : maqueta === "campana" ? <MockCampana /> : maqueta === "estrategias" ? <MockEstrategias /> : maqueta === "saber" ? <MockSaber /> : <MockWeb />;
+const Replica: React.FC<{ maqueta?: Maqueta; contenido?: Variante }> = ({ maqueta, contenido }) => (
+  <ProveedorContenido variante={contenido}>
+    {maqueta === "resultados" ? <MockResultados /> : maqueta === "campana" ? <MockCampana /> : maqueta === "estrategias" ? <MockEstrategias /> : maqueta === "saber" ? <MockSaber /> : <MockWeb />}
+  </ProveedorContenido>
+);
 
 const ventanaTemporal = (frame: number, desde: number, hasta: number, fps: number) =>
   interpolate(
@@ -259,7 +263,7 @@ const Pantalla: React.FC<MarcoProps> = (p) => {
                 <Sequence key={`e${i}`} from={Math.round(e.desde * fps)} durationInFrames={Math.round((e.hasta - e.desde) * fps)}>
                   <AbsoluteFill style={{ opacity: ventanaTemporal(frame, e.desde, e.hasta, fps) }}>
                     <Sequence from={-Math.round(e.inicio * fps)}>
-                      <Replica maqueta={e.maqueta} />
+                      <Replica maqueta={e.maqueta} contenido={e.contenido} />
                     </Sequence>
                   </AbsoluteFill>
                 </Sequence>

@@ -1,3 +1,5 @@
+import type { Variante } from "./contenido";
+
 // Tiempos en SEGUNDOS del vídeo final (salvo en `tramos`, que van en segundos de la grabación).
 // Posiciones en PORCENTAJE de la grabación (0-100), así no dependen de la resolución.
 
@@ -75,4 +77,4 @@ export type Maqueta = "pedir-busqueda" | "resultados" | "campana" | "estrategias
 
 // Trozo de una réplica: se ve de `desde` a `hasta` (segundos del vídeo final),
 // empezando en el segundo `inicio` del guion propio de esa réplica.
-export type Escena = { maqueta: Maqueta; desde: number; hasta: number; inicio: number };
+export type Escena = { maqueta: Maqueta; desde: number; hasta: number; inicio: number; contenido?: Variante };
